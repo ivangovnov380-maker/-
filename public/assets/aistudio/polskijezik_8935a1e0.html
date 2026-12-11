@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>POLSKI.HACK — NEURAL_UPGRADE</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-tap-highlight-color:transparent}
+body{
+  margin:0;font:16px/1.5 'Segoe UI',Tahoma,sans-serif;color:#dff8ff;
+  min-height:100vh;
+  background:linear-gradient(160deg,#020812,#061826 30%,#04120e 70%,#020a10);
+  background-attachment:fixed;overflow-x:hidden;
+}
+/* ── Animated background layers ── */
+body::before{
+  content:"";position:fixed;inset:-25%;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse at 15% 25%,#00e5ff30,transparent 40%),
+    radial-gradient(ellipse at 85% 70%,#9dff3d25,transparent 40%),
+    radial-gradient(ellipse at 55% 10%,#1e6bff35,transparent 35%),
+    radial-gradient(ellipse at 40% 90%,#b46bff20,transparent 35%);
+  animation:wv 22s ease-in-out infinite alternate;
+}
+@keyframes wv{0%{transform:rotate(0) scale(1)}100%{transform:rotate(4deg) scale(1.12)}}
+#mx{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.35}
+.bub{
+  position:fixed;border-radius:50%;
+  background:radial-gradient(circle at 28% 25%,#ffffff70,#7ffcff25 30%,#00e5ff08 70%);
+  border:1px solid #7ffcff40;
+  box-shadow:0 0 22px #00e5ff30,inset 0 0 18px #fff1;
+  animation:fl linear infinite;z-index:0;pointer-events:none;
+}
+@keyframes fl{from{transform:translateY(110vh) translateX(0)}to{transform:translateY(-20vh) translateX(30px)}}
+
+/* ── Layout ── */
+#app{position:relative;z-index:1;max-width:1340px;margin:0 auto;padding:10px 12px 70px}
+
+/* ── Header with Mascot ── */
+#header{
+  display:flex;align-items:center;gap:12px;margin-bottom:8px;
+  padding:8px 14px;border-radius:18px;
+  background:rgba(8,22,32,.75);backdrop-filter:blur(20px);
+  border:1px solid #19e6d055;
+  box-shadow:0 0 30px #00e5ff20,inset 0 1px #ffffff15;
+  position:relative;overflow:hidden;
+}
+#header::after{
+  content:"";position:absolute;top:0;left:-100%;width:200%;height:1px;
+  background:linear-gradient(90deg,transparent,#7ffcff80,transparent);
+  animation:scanline 4s linear infinite;
+}
+@keyframes scanline{to{left:100%}}
+#header h1{
+  font:700 20px Consolas,monospace;color:#7ffcff;
+  text-shadow:0 0 14px #00e5ff,0 0 2px #fff;cursor:pointer;user-select:none;
+  white-space:nowrap;flex-shrink:0;
+}
+#header h1 small{font-size:9px;color:#9dff3d;text-shadow:0 0 8px #9dff3d80;display:block}
+#mascot-wrap{width:70px;height:70px;flex-shrink:0;position:relative}
+#mascot-wrap svg{width:100%;height:100%;filter:drop-shadow(0 0 12px #00e5ff80)}
+
+/* ── XP Bar in header ── */
+#xp-wrap{flex:1;min-width:100px}
+#xp-label{font:11px Consolas,monospace;color:#9dff3d;display:flex;justify-content:space-between;margin-bottom:3px}
+#xp-bar{height:12px;border-radius:7px;background:#02090d;overflow:hidden;border:1px solid #19e6d088;box-shadow:0 0 8px #00e5ff40}
+#xp-bar i{display:block;height:100%;width:0;transition:.5s;background:repeating-linear-gradient(90deg,#9dff3d 0 6px,#19e6d0 6px 8px);box-shadow:0 0 12px #9dff3d}
+#header-btns{display:flex;gap:6px;flex-shrink:0}
+#header-btns .btn{min-height:36px;padding:6px 10px;font-size:12px;border-radius:10px}
+
+/* ── Navigation ── */
+nav{
+  display:flex;flex-wrap:wrap;gap:6px;padding:6px 2px 10px;
+}
+nav button{
+  font:600 14px 'Segoe UI',Tahoma,sans-serif;color:#fff;
+  border:1px solid #19b8d0;border-radius:12px;padding:10px 16px;
+  min-height:42px;cursor:pointer;position:relative;overflow:hidden;
+  background:linear-gradient(#124a60,#082a3a);
+  box-shadow:0 0 8px #00e5ff25;flex:0 0 auto;
+  transition:.15s;
+}
+nav button:active{transform:scale(.96);filter:brightness(1.3)}
+nav button.on{
+  background:linear-gradient(#b6ff5a,#27a644);
+  border-color:#e4ffb0;color:#03210f;text-shadow:0 1px #fff8;
+  box-shadow:0 0 20px #9dff3daa;
+}
+nav button.sec{background:linear-gradient(#b46bff,#5a1fb0);border-color:#e0c0ff;box-shadow:0 0 18px #b46bffaa}
+
+/* ── Buttons ── */
+.btn{
+  font:600 15px 'Segoe UI',Tahoma,sans-serif;color:#fff;
+  border:1px solid #5ff3ff;border-radius:12px;padding:11px 16px;
+  min-height:46px;cursor:pointer;position:relative;overflow:hidden;
+  background:linear-gradient(#1fc4e6,#065f8c);
+  box-shadow:0 0 14px #00e5ff45,0 3px 6px #0008;
+  transition:.12s;
+}
+.btn::before{
+  content:"";position:absolute;left:0;right:0;top:0;height:45%;
+  background:linear-gradient(#ffffff70,#ffffff0c);pointer-events:none;
+}
+.btn:active{transform:scale(.96);filter:brightness(1.25)}
+.btn.ok{background:linear-gradient(#8cf55a,#1c9a3c);border-color:#d8ffb0;box-shadow:0 0 18px #9dff3d99}
+.btn.bad{background:linear-gradient(#ff7a8a,#b01c30);border-color:#ffb0b8;box-shadow:0 0 18px #ff3b4e88}
+.btn.g{background:linear-gradient(#3a5566,#14242e);border-color:#4a8aa0;box-shadow:none;min-width:50px}
+.btn.sec{background:linear-gradient(#b46bff,#5a1fb0);border-color:#e0c0ff}
+.btn:disabled{opacity:.92}
+
+/* ── Glass panels ── */
+.glass{
+  position:relative;background:rgba(8,22,32,.78);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border:1px solid #19e6d066;border-radius:16px;padding:14px;
+  margin:0 0 12px;
+  box-shadow:0 0 24px #00e5ff20,inset 0 1px #ffffff35;
+}
+.glass::before{
+  content:"";position:absolute;left:0;right:0;top:0;height:34%;
+  border-radius:16px 16px 60% 60%/16px 16px 12px 12px;
+  background:linear-gradient(#ffffff12,transparent);pointer-events:none;
+}
+.glass .glass{background:rgba(255,255,255,.035);backdrop-filter:none;box-shadow:none;margin:10px 0 0}
+
+/* ── Dashboard grid ── */
+#dash{display:grid;gap:12px}
+@media(min-width:900px){
+  #dash{grid-template-columns:minmax(0,62fr) minmax(0,38fr);align-items:start}
+  #side{position:sticky;top:10px;max-height:calc(100vh - 30px);display:flex;flex-direction:column}
+  #tlog{flex:1;min-height:180px}
+}
+
+/* ── Content elements ── */
+h3{margin:.1em 0 .4em;color:#9dff3d;text-shadow:0 0 10px #9dff3d70;font-size:17px}
+.opts{display:grid;gap:8px;margin:10px 0}
+@media(min-width:700px){.opts{grid-template-columns:1fr 1fr}}
+.opts .btn{min-height:54px;font-size:15px;text-align:left}
+.q{font-weight:600;margin:8px 0;color:#bff;font-size:15px}
+#bar{height:14px;border-radius:8px;background:#02090d;overflow:hidden;border:1px solid #19e6d0;box-shadow:0 0 10px #00e5ff55}
+#bar i{display:block;height:100%;width:0;transition:.4s;background:repeating-linear-gradient(90deg,#9dff3d 0 8px,#19e6d0 8px 10px);box-shadow:0 0 12px #9dff3d}
+.hud{font:13px Consolas,monospace;display:flex;justify-content:space-between;margin:5px 2px;color:#9dff3d}
+.big{font-size:34px;font-weight:700;text-align:center;margin:8px;color:#e9ffff;text-shadow:0 0 18px #00e5ff}
+.tr{font:15px Consolas,monospace;color:#7ffcd0}
+.by{background:rgba(0,229,255,.08);border-left:4px solid #19e6d0;padding:7px 10px;border-radius:8px;margin:7px 0;font-size:14px}
+.trap{background:#ff3b4e;color:#fff;font-weight:700;border-radius:5px;padding:1px 6px;font-size:11px;box-shadow:0 0 10px #ff3b4e}
+.trapbox{background:rgba(255,59,78,.12);border-left-color:#ff3b4e}
+table{width:100%;border-collapse:collapse;font-size:13px;background:rgba(4,18,26,.7);border-radius:8px;overflow:hidden}
+td,th{border:1px solid #1b6a7a;padding:6px;text-align:left}
+th{background:linear-gradient(#0aa7c4,#066b99);color:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{
+  padding:8px 14px;border-radius:18px;background:rgba(10,50,65,.8);
+  border:1px solid #19b8d0;cursor:pointer;font-size:14px;transition:.12s;
+}
+.chip.on{background:linear-gradient(#b6ff5a,#27a644);color:#03210f;border-color:#e4ffb0;box-shadow:0 0 14px #9dff3d99}
+
+/* ── Flashcard with grid background ── */
+.sc{perspective:1000px;height:340px;margin:10px 0}
+.fi{position:relative;height:100%;transition:.6s;transform-style:preserve-3d;cursor:pointer}
+.fi.f{transform:rotateY(180deg)}
+.fa,.fb{
+  position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border-radius:16px;padding:16px;overflow:auto;
+  background:
+    linear-gradient(rgba(14,45,60,.95),rgba(6,22,30,.95)),
+    repeating-linear-gradient(0deg,#00e5ff08 0 1px,transparent 1px 40px),
+    repeating-linear-gradient(90deg,#00e5ff08 0 1px,transparent 1px 40px);
+  border:1px solid #19e6d0;
+  box-shadow:0 0 28px #00e5ff35,inset 0 1px #fff3;
+}
+.fb{transform:rotateY(180deg)}
+.fa{display:flex;align-items:center;justify-content:center;flex-direction:column;position:relative}
+/* corner crosshairs */
+.fa::before,.fa::after,.fb::before,.fb::after{
+  content:"";position:absolute;width:18px;height:18px;border-color:#19e6d080;border-style:solid;
+}
+.fa::before,.fb::before{top:8px;left:8px;border-width:2px 0 0 2px}
+.fa::after,.fb::after{bottom:8px;right:8px;border-width:0 2px 2px 0}
+
+/* ── Chat messages ── */
+.msg{
+  max-width:88%;padding:10px 14px;border-radius:14px;margin:7px 0;
+  background:rgba(12,50,66,.85);border:1px solid #1ad0e055;font-size:14px;
+}
+.msg.me{margin-left:auto;background:rgba(70,140,40,.5);border-color:#9dff3d77}
+.msg small{display:block;color:#7ffcd0;font-size:11px;margin-bottom:2px}
+.tok{margin:3px}
+#ans{min-height:54px;border:2px dashed #19e6d0;border-radius:10px;padding:6px}
+textarea{background:#031018;color:#9ffcd8;border:1px solid #19e6d0;border-radius:8px;padding:7px;font-family:Consolas,monospace}
+details summary{padding:5px 0;cursor:pointer}
+
+/* ── Terminal log ── */
+#tlog{
+  overflow:auto;background:#01080c;border:1px solid #19e6d055;border-radius:10px;
+  padding:8px;font:11px/1.5 Consolas,monospace;color:#3dffb0;max-height:220px;
+}
+@media(min-width:900px){#tlog{max-height:none}}
+#tlog div{white-space:pre-wrap;word-break:break-word}
+
+/* ── Side panel ── */
+#side .sh{font:700 12px Consolas,monospace;color:#9dff3d;letter-spacing:1px;margin-bottom:6px;text-shadow:0 0 8px #9dff3d}
+.rn{font:700 30px Consolas,monospace;color:#7ffcff;text-shadow:0 0 12px #00e5ff}
+.rt{font:10px Consolas,monospace;color:#7ffcd0}
+.pb{height:10px;background:#02090d;border:1px solid #19e6d0;border-radius:6px;overflow:hidden;margin:5px 0}
+.pb i{display:block;height:100%;background:repeating-linear-gradient(90deg,#9dff3d 0 6px,#19e6d0 6px 8px);box-shadow:0 0 10px #9dff3d}
+.rs{display:flex;justify-content:space-between;font:12px Consolas,monospace;color:#bff;margin:2px 0}
+#side .row{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+#side .row .btn{min-height:42px;padding:6px;font-size:13px;text-align:center}
+
+/* ── Glitch / FX ── */
+.gl{animation:gl .5s}
+@keyframes gl{0%,100%{transform:none;filter:none}20%{transform:translateX(-4px);filter:hue-rotate(90deg)}40%{transform:translateX(4px) skewX(5deg)}60%{transform:translateX(-3px);filter:hue-rotate(-90deg) contrast(1.4)}}
+body.glitch #app{animation:gl .8s}
+#fx{position:fixed;inset:0;z-index:50;pointer-events:none;opacity:0}
+#fx.on{animation:fxa 1s}
+@keyframes fxa{
+  0%{opacity:0}
+  10%{opacity:1;background:linear-gradient(90deg,#b46bff70,#9dff3d50)}
+  20%{opacity:.2}
+  30%{opacity:.9;background:repeating-linear-gradient(0deg,#9dff3d44 0 3px,#b46bff33 3px 6px)}
+  45%{opacity:.1}
+  60%{opacity:.7;background:linear-gradient(90deg,#9dff3d55,#b46bff66)}
+  100%{opacity:0}
+}
+.mb{display:inline-block;width:70px;height:8px;background:#0a2a36;border-radius:5px;vertical-align:middle}
+.mb i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#19e6d0,#9dff3d)}
+
+/* ── Bottom log line ── */
+#log{
+  position:fixed;bottom:0;left:0;right:0;background:#010a0fe6;color:#3dffb0;
+  font:11px Consolas,monospace;padding:4px 10px;z-index:5;white-space:nowrap;
+  overflow:hidden;border-top:1px solid #19e6d044;
+}
+
+/* ── Badge grid ── */
+.badge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:10px;margin:10px 0}
+.badge{
+  text-align:center;padding:10px 4px;border-radius:14px;
+  background:rgba(10,25,35,.6);border:1px solid #19e6d033;
+  transition:.3s;position:relative;
+}
+.badge.earned{background:rgba(30,80,50,.35);border-color:#9dff3d77;box-shadow:0 0 18px #9dff3d33}
+.badge.earned .badge-icon{filter:drop-shadow(0 0 8px #9dff3d)}
+.badge-icon{width:44px;height:44px;margin:0 auto 4px;opacity:.35;transition:.3s}
+.badge.earned .badge-icon{opacity:1}
+.badge-name{font-size:10px;color:#7ffcd0;line-height:1.2}
+.badge.earned .badge-name{color:#9dff3d}
+
+/* ── Equalizer for sound button ── */
+.eq{display:inline-flex;align-items:flex-end;gap:2px;height:16px;margin-left:6px;vertical-align:middle}
+.eq i{width:3px;background:#7ffcff;border-radius:2px;animation:eqb .8s ease-in-out infinite alternate}
+.eq i:nth-child(1){height:6px;animation-delay:0s}
+.eq i:nth-child(2){height:12px;animation-delay:.15s}
+.eq i:nth-child(3){height:8px;animation-delay:.3s}
+.eq i:nth-child(4){height:14px;animation-delay:.45s}
+@keyframes eqb{to{height:4px;opacity:.4}}
+
+/* ── Responsive tweaks ── */
+@media(max-width:600px){
+  #header{flex-wrap:wrap}
+  #header h1{font-size:16px}
+  .big{font-size:26px}
+  .sc{height:300px}
+  nav button{padding:8px 12px;font-size:13px;min-height:38px}
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <!-- HEADER with SVG Mascot -->
+  <div id="header">
+    <div id="mascot-wrap">
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="coreGrad" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="40%" stop-color="#7ffcff"/>
+            <stop offset="100%" stop-color="#00e5ff00"/>
+          </radialGradient>
+          <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#00e5ff"/>
+            <stop offset="50%" stop-color="#9dff3d"/>
+            <stop offset="100%" stop-color="#b46bff"/>
+          </linearGradient>
+          <filter id="glow">
+            <feGaussianBlur stdDeviation="2" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <!-- Outer ring 1 -->
+        <ellipse cx="50" cy="50" rx="42" ry="18" fill="none" stroke="url(#ringGrad)" stroke-width="1.5" opacity=".7" transform="rotate(-30 50 50)">
+          <animateTransform attributeName="transform" type="rotate" from="-30 50 50" to="330 50 50" dur="8s" repeatCount="indefinite"/>
+        </ellipse>
+        <!-- Outer ring 2 -->
+        <ellipse cx="50" cy="50" rx="42" ry="18" fill="none" stroke="url(#ringGrad)" stroke-width="1.5" opacity=".5" transform="rotate(60 50 50)">
+          <animateTransform attributeName="transform" type="rotate" from="60 50 50" to="420 50 50" dur="12s" repeatCount="indefinite"/>
+        </ellipse>
+        <!-- Core glow -->
+        <circle cx="50" cy="50" r="18" fill="url(#coreGrad)" filter="url(#glow)">
+          <animate attributeName="r" values="16;20;16" dur="2s" repeatCount="indefinite"/>
+        </circle>
+        <!-- Core pulse -->
+        <circle cx="50" cy="50" r="8" fill="#ffffff" opacity=".9">
+          <animate attributeName="r" values="6;10;6" dur="1.5s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values=".9;.5;.9" dur="1.5s" repeatCount="indefinite"/>
+        </circle>
+        <!-- Orbiting particles -->
+        <circle cx="50" cy="20" r="2" fill="#9dff3d" filter="url(#glow)">
+          <animateTransform attributeName="transform" type="rotate" from="0 50 50" to="360 50 50" dur="6s" repeatCount="indefinite"/>
+        </circle>
+        <circle cx="50" cy="80" r="1.5" fill="#00e5ff" filter="url(#glow)">
+          <animateTransform attributeName="transform" type="rotate" from="180 50 50" to="540 50 50" dur="9s" repeatCount="indefinite"/>
+        </circle>
+        <circle cx="20" cy="50" r="1.8" fill="#b46bff" filter="url(#glow)">
+          <animateTransform attributeName="transform" type="rotate" from="90 50 50" to="450 50 50" dur="7s" repeatCount="indefinite"/>
+        </circle>
+        <!-- Neural charge text -->
+        <text x="50" y="97" text-anchor="middle" font-family="Consolas,monospace" font-size="7" fill="#7ffcff" opacity=".8">
+          ЗАРЯД: <tspan id="charge-text">0</tspan>%
+        </text>
+      </svg>
+    </div>
+    <h1 id="logo">POLSKI.HACK <small>[NEURAL_LINK: POLISH_BY_BRIDGE_ACTIVE]</small></h1>
+    <div id="xp-wrap">
+      <div id="xp-label">
+        <span id="xp-title">Уровень 1: Цифровой турист</span>
+        <span id="xp-num">0 XP</span>
+      </div>
+      <div id="xp-bar"><i id="xp-fill"></i></div>
+    </div>
+    <div id="header-btns">
+      <button class="btn" onclick="bkGet()" title="Скачать бэкап">💾 Бэкап</button>
+      <button class="btn" onclick="bkSetFromFile()" title="Загрузить бэкап">📂 Загрузить</button>
+    </div>
+  </div>
+
+  <nav id="nav"></nav>
+  <div id="dash">
+    <div id="main"></div>
+    <aside id="side" class="glass">
+      <div class="sh">▌СИСТЕМНЫЙ ТЕРМИНАЛ</div>
+      <div id="rk"></div>
+      <div class="row" id="qb"></div>
+      <div id="tlog"></div>
+    </aside>
+  </div>
+</div>
+
+<div id="fx"></div>
+<div id="log"></div>
+
+<script>
+/* ══════════════════════════════════════════════════════════════════
+   CORE DATA — 100% preserved, all 220+ dictionary entries
+   ══════════════════════════════════════════════════════════════════ */
+const $=s=>document.querySelector(s),sh=a=>[...a].sort(()=>Math.random()-.5),today=new Date().toISOString().slice(0,10);
+
+// pl|ru|транскрипция|BY-LINK|пример|перевод|уровень|ложное значение|пояснение
+const D=`cześć|привет|ЧЕШЧь|чэсць («честь») — общий корень|Cześć, Ola!|Привет, Оля!|A1
+dziękuję|спасибо|дзенКУе|дзякую|Dziękuję za pomoc.|Спасибо за помощь.|A1
+proszę|пожалуйста|ПРОше|прашу|Proszę wody.|Воды, пожалуйста.|A1
+przepraszam|извините|пшеПРАшам|перапрашаць|Przepraszam, spóźniłam się.|Извините, я опоздала.|A1
+tak|да|ТАК|так|Tak, rozumiem.|Да, понимаю.|A1|так (наречие)|по-польски tak = «да», а не «так»
+nie|нет|НЕ|не|Nie wiem.|Не знаю.|A1
+dużo|много|ДУжо|дужа|Dużo pracuję.|Я много работаю.|A1|очень|бел. «дужа» = очень, а польск. dużo = много
+tydzień|неделя|ТЫдзень|тыдзень|Za tydzień mam test.|Через неделю у меня тест.|A1
+miesiąc|месяц|МЕсёнц|месяц|Miesiąc ma trzydzieści dni.|В месяце тридцать дней.|A2
+czas|время|ЧАС|час (= время)|Nie mam czasu.|У меня нет времени.|A1|час (60 минут)|czas = время (как бел. «час»), а «час» = godzina
+godzina|час (60 минут)|гоДЖИна|гадзіна|Jest godzina ósma.|Сейчас восемь часов.|A1
+herbata|чай|херБАта|гарбата|Piję herbatę.|Я пью чай.|A1
+chleb|хлеб|ХЛЕп|хлеб|Kupuję chleb.|Покупаю хлеб.|A1
+mleko|молоко|МЛЕко|малако|Mleko jest zimne.|Молоко холодное.|A1
+woda|вода|ВОда|вада|Woda jest zimna.|Вода холодная.|A1
+śniadanie|завтрак|шьняДАнье|снеданне|Jem śniadanie.|Я ем завтрак.|A1
+obiad|обед|ОБьят|абед|Obiad jest o drugiej.|Обед в два.|A1
+kolacja|ужин|коЛАцья|вячэра (корень другой)|Kolacja jest o siódmej.|Ужин в семь.|A2
+sklep|магазин|СКЛЕп|крама (корень другой)|Idę do sklepu.|Иду в магазин.|A1|склеп|склеп по-польски = krypta
+dom|дом|ДОМ|дом|Mój dom jest mały.|Мой дом маленький.|A1
+pokój|комната|ПОкуй|пакой|Mój pokój jest duży.|Моя комната большая.|A1|покой|покой по-польски = spokój
+miasto|город|МЯсто|места|Mieszkam w mieście.|Живу в городе.|A1|место|место по-польски = miejsce
+rzeka|река|ЖЭка|рака|Rzeka jest szeroka.|Река широкая.|A2
+pies|собака|ПЕС|пёс|Pies śpi.|Собака спит.|A1
+kot|кот|КОТ|кот|Kot pije mleko.|Кот пьёт молоко.|A1
+ręka|рука|РЭНка|рука|Boli mnie ręka.|У меня болит рука.|A1
+ząb|зуб|ЗОМП|зуб|Boli mnie ząb.|У меня болит зуб.|A2
+nos|нос|НОС|нос|Mam zimny nos.|У меня холодный нос.|A1
+szukać|искать|ШУкачь|шукаць|Szukam telefonu.|Ищу телефон.|A1
+czekać|ждать|ЧЕкачь|чакаць|Czekam na autobus.|Жду автобус.|A1
+pracować|работать|праЦОвачь|працаваць|Pracuję w sklepie.|Работаю в магазине.|A1
+mówić|говорить|МУвичь|мовіць|Mówię po polsku.|Говорю по-польски.|A1
+rozumieć|понимать|роЗУмечь|разумець|Rozumiem cię.|Я тебя понимаю.|A1
+mieszkać|жить (проживать)|МЕшкачь|мешкаць|Mieszkam w Mińsku.|Живу в Минске.|A1
+pamiętać|помнить|паМЬЕНтачь|памятаць|Pamiętam ten dzień.|Помню тот день.|A2
+zapomnieć|забыть|заПОМнечь|забыць|Nie zapomnij!|Не забудь!|A2|запомнить|запомнить по-польски = zapamiętać
+lubić|любить, нравиться|ЛЮбичь|любіць|Lubię kawę.|Люблю кофе.|A1
+kawior|икра|КАвьор|ікра|Kawior jest drogi.|Икра дорогая.|A2|ковёр|ковёр по-польски = dywan
+dynia|тыква|ДЫнья|гарбуз (не «дыня»!)|Zupa z dyni.|Тыквенный суп.|A2|дыня|дыня по-польски = melon
+zawsze|всегда|ЗАвше|заўсёды|Zawsze się spóźniasz.|Ты всегда опаздываешь.|A2
+rel|«в точку», это про меня|РЭЛЬ|— (сленг, от англ. relatable)|Rel, też tak mam.|В точку, у меня так же.|S
+baza|ок, договорились|БАза|— (сленг)|Baza, widzimy się o piątej.|Ок, увидимся в пять.|S
+krindż|кринж, стыдоба|КРИНДЖ|— (сленг, от англ. cringe)|Ale krindż!|Какой кринж!|S
+ogarniać|разбираться, справляться|огАРнячь|— (сленг, ≈ «шарить»)|Ogarniasz ten temat?|Ты шаришь в этой теме?|S
+sztos|круто, топ|ШТОС|— (сленг)|To jest sztos!|Это топ!|S
+git|норм, окей|ГИТ|— (сленг)|Wszystko git.|Всё норм.|S
+essa|круто, кайф|ЭСса|— (сленг)|Essa, jadę na koncert!|Кайф, еду на концерт!|S
+beka|ржака, прикол|БЭка|— (сленг)|Ale beka!|Вот ржака!|S
+przypał|неловкий косяк|ПШЫпау|— (сленг)|Ale przypał!|Вот это косяк!|S
+ziomek|кореш|ЗЬОмек|— (сленг)|Cześć, ziomek!|Привет, кореш!|S
+zmęczony|уставший|змэнЧОны|стомлены|Jestem zmęczony po lekcjach.|Я устал после уроков.|B1
+szczęście|счастье|ШЧЭНьшче|шчасце|Szczęście jest proste.|Счастье простое.|B1
+smutny|грустный|СМУТны|смутны|Dziś jestem smutna.|Сегодня мне грустно.|B1
+wesoły|весёлый|веСОлы|вясёлы|Ona jest wesoła.|Она весёлая.|B1
+zły|злой, сердитый|ЗЛЫ|злы|Tata jest zły.|Папа сердится.|B1
+bać się|бояться|БАчь шэ|баяцца|Boję się egzaminu.|Я боюсь экзамена.|B1
+wstydzić się|стыдиться|ФСТЫджичь шэ|саромецца|Wstydzę się mówić.|Мне стыдно говорить.|B2
+cieszyć się|радоваться|ЧЭшычь шэ|радавацца|Cieszę się na weekend.|Радуюсь выходным.|B1
+tęsknić|скучать (по кому-то)|ТЭНскничь|сумаваць|Tęsknię za domem.|Скучаю по дому.|B2
+martwić się|переживать, волноваться|МАРтвичь шэ|турбавацца|Martwię się o ciebie.|Я переживаю за тебя.|B2
+nauczyciel|учитель|науЧЫчель|настаўнік|Nauczyciel tłumaczy lekcję.|Учитель объясняет урок.|B1
+uczeń|ученик|УЧень|вучань|Uczeń czyta tekst.|Ученик читает текст.|B1
+egzamin|экзамен|эгЗАмин|экзамен|Jutro mam egzamin.|Завтра у меня экзамен.|B1
+wykład|лекция|ВЫкуат|лекцыя (корень другой)|Wykład jest o dziesiątej.|Лекция в десять.|B1
+zadanie|задание|заДАнье|заданне|Mam trudne zadanie.|У меня трудное задание.|B1
+pytanie|вопрос|пыТАнье|пытанне|Mam pytanie.|У меня вопрос.|B1
+odpowiedź|ответ|одПОвьечь|адказ (корень другой)|Znam odpowiedź.|Я знаю ответ.|B1
+odpoczywać|отдыхать|отпоЧЫвачь|адпачываць|Odpoczywam po pracy.|Отдыхаю после работы.|B2
+zmieniać|менять|ЗМЕнячь|змяняць|Zmieniam plany.|Меняю планы.|B2
+pomagać|помогать|поМАгачь|дапамагаць|Pomagam mamie.|Помогаю маме.|B1
+spotkać|встретить|СПОТкачь|сустрэць|Spotkam cię jutro.|Встречу тебя завтра.|B1
+wyjaśnić|объяснить|выЯшьничь|патлумачыць (корень другой)|Wyjaśnij mi to.|Объясни мне это.|B2
+spóźnić się|опоздать|СПУЖьничь шэ|спазніцца|Nie chcę się spóźnić.|Не хочу опоздать.|B2
+zapraszać|приглашать|заПРАшачь|запрашаць|Zapraszam cię na urodziny.|Приглашаю тебя на день рождения.|B2
+wybierać|выбирать|выБЕрачь|выбіраць|Wybieram film.|Выбираю фильм.|B2
+wygrać|выиграть|ВЫграчь|выйграць|Chcę wygrać mecz.|Хочу выиграть матч.|B1
+przegrać|проиграть|ПШЕграчь|прайграць|Nie chcę przegrać.|Не хочу проиграть.|B2
+oglądać|смотреть|огЛЁНдачь|аглядаць|Oglądam serial.|Смотрю сериал.|B1
+słuchać|слушать|СУУхачь|слухаць|Słucham muzyki.|Слушаю музыку.|B1
+wiadomość|сообщение|вьяДОмошчь|паведамленне (корень другой)|Dostałam wiadomość.|Я получила сообщение.|B1
+internet|интернет|инТЕРнет|інтэрнэт|Mam wolny internet.|У меня медленный интернет.|B1
+kolega|приятель|коЛЕга|калега (но шире)|To mój kolega z klasy.|Это мой приятель из класса.|B1|коллега по работе|kolega = приятель; коллега по работе = współpracownik
+przyjaciel|друг|пшыЯчель|сябар|To mój przyjaciel.|Это мой друг.|B1
+rodzice|родители|роДЖИце|бацькі (корень другой)|Moi rodzice pracują.|Мои родители работают.|B1
+mieszkanie|квартира|мешКАнье|кватэра (корень другой)|Mamy małe mieszkanie.|У нас маленькая квартира.|B1
+ulica|улица|уЛИца|вуліца|Ta ulica jest długa.|Эта улица длинная.|B1
+przystanek|остановка|пшыСТАнек|прыпынак|Przystanek jest blisko.|Остановка рядом.|B1
+bilet|билет|БИлет|білет|Kupuję bilet.|Покупаю билет.|B1
+pociąg|поезд|ПОчёнк|цягнік (корень другой)|Pociąg jest spóźniony.|Поезд опаздывает.|B1
+lotnisko|аэропорт|лотНИско|аэрапорт|Jadę na lotnisko.|Еду в аэропорт.|B2
+pogoda|погода|поГОда|надвор'е (корень другой)|Dziś ładna pogoda.|Сегодня хорошая погода.|B1
+deszcz|дождь|ДЭШЧ|дождж|Pada deszcz.|Идёт дождь.|B1
+śnieg|снег|ШЬНЕК|снег|Pada śnieg.|Идёт снег.|B1
+zdrowie|здоровье|ЗДРОвье|здароўе|Zdrowie jest ważne.|Здоровье важно.|B1
+głowa|голова|ГУОва|галава|Boli mnie głowa.|У меня болит голова.|B1
+brzuch|живот|БЖУХ|жывот|Boli mnie brzuch.|У меня болит живот.|B1
+pieniądze|деньги|пенЁНдзе|грошы (корень другой)|Nie mam pieniędzy.|У меня нет денег.|B1
+drogi|дорогой (по цене)|ДРОги|дарагі|Ten telefon jest drogi.|Этот телефон дорогой.|B1
+tani|дешёвый|ТАни|танны|Ten bilet jest tani.|Этот билет дешёвый.|B1
+ciekawy|интересный|чеКАвы|цікавы|Ten film jest ciekawy.|Этот фильм интересный.|B1
+slay|круто, огонь (о стиле)|СЛЭЙ|— (сленг, от англ. slay)|Slay, ale masz stylówę!|Огонь, какой у тебя стиль!|S
+delulu|в розовых очках, витающий в мечтах|ДЭлулу|— (сленг)|Jesteś delulu, on ci nie pisze.|Ты витаешь в мечтах, он тебе не пишет.|S
+spoko|ладно, норм|СПОко|— (сленг)|Spoko, nie ma sprawy.|Ладно, без проблем.|S
+luz|расслабься, спокойно|ЛУЗ|— (сленг)|Luz, mamy czas.|Расслабься, у нас есть время.|S
+ogarnięty|собранный, толковый|огарНЕНты|— (сленг)|Ola jest ogarnięta.|Оля толковая.|S
+czaić|врубаться, понимать|ЧАичь|— (сленг)|Czaisz, o co chodzi?|Врубаешься, о чём речь?|S
+kumać|понимать, шарить|КУмачь|— (сленг)|Kumasz to zadanie?|Ты понимаешь это задание?|S
+jarać się|фанатеть, загораться|ЯРачь шэ|— (сленг)|Jaram się tym serialem.|Я фанатею от этого сериала.|S
+hejter|хейтер|ХЭйтэр|— (сленг, от англ. hater)|Nie słuchaj hejterów.|Не слушай хейтеров.|S
+gites|супер, класс|ГИтэс|— (сленг, от git)|Gites, dzięki!|Класс, спасибо!|S
+mega|супер, очень|МЭга|— (сленг)|Mega fajna piosenka!|Супер классная песня!|S
+wkurzać|бесить|ФКУжачь|— (сленг)|Wkurza mnie ten hałas.|Меня бесит этот шум.|S
+spina|напряг, нервы|СПИна|— (сленг)|Co za spina przed testem!|Какой напряг перед тестом!|S
+zgon|вырубон, жуткая усталость|ЗГОН|— (сленг)|Po szkole mam zgon.|После школы я вырубаюсь.|S
+lipa|облом, фигня|ЛИпа|— (сленг)|Lipa, koncert odwołany.|Облом, концерт отменили.|S
+ściema|развод, враньё|ШЬЧЕма|— (сленг)|To ściema, nie wierzę.|Это развод, не верю.|S
+siema|здарова (дружеское приветствие)|ШЬЕма|— (сленг)|Siema, co tam?|Здарова, как оно?|S
+elo|хай, привет|ЭЛО|— (сленг)|Elo, co słychać?|Хай, как жизнь?|S
+nara|пока|НАра|— (сленг)|Nara, do jutra!|Пока, до завтра!|S
+spadam|я сваливаю|СПАдам|— (сленг)|Spadam do domu.|Я сваливаю домой.|S
+sorki|сорян|СОРки|— (сленг)|Sorki, spóźniłam się.|Сорян, я опоздала.|S
+masakra|кошмар, жесть|маСАкра|— (сленг)|Masakra, ile nauki!|Жесть, сколько учёбы!|S
+epicki|эпичный, мощный|эПИцки|— (сленг)|Epicki mecz!|Эпичный матч!|S
+koleś|чувак|КОлесь|— (сленг)|Ten koleś jest zabawny.|Этот чувак забавный.|S
+mordo|братан|МОРдо|— (сленг)|Mordo, co robisz?|Братан, ты что делаешь?|S
+nudy|скукотища|НУды|— (сленг)|Ale nudy na lekcji!|Какая скукотища на уроке!|S
+obciach|стыдоба|ОПчях|— (сленг)|Co za obciach!|Какая стыдоба!|S
+wypas|кайф, шикарно|ВЫпас|— (сленг)|Ale wypas ten telefon!|Шикарный телефон!|S
+czad|супер, огонь|ЧАТ|— (сленг)|Ale czad!|Вот это огонь!|S
+czilować|чиллить|чиЛОвачь|— (сленг, от англ. chill)|Dziś tylko czilujemy.|Сегодня мы просто чиллим.|S
+właściwie|собственно, вообще-то|вуаШЬЧИвье|уласна|Właściwie masz rację.|Вообще-то ты права.|C1
+przecież|ведь, же|ПШЕчеш|— (бел. частица «ж»)|Przecież mówiłem ci o tym.|Я же говорил тебе об этом.|C1
+zresztą|впрочем, к тому же|ЗРЭШтон|зрэшты|Zresztą, nieważne.|Впрочем, неважно.|C1
+mimo że|хотя|МИмо жэ|хоць|Idę, mimo że pada.|Иду, хотя идёт дождь.|C1
+natomiast|а вот, зато|наТОмьяст|затое|Ona lubi kawę, natomiast ja wolę herbatę.|Она любит кофе, а я предпочитаю чай.|C1
+raczej|скорее, пожалуй|РАчей|хутчэй|Raczej nie przyjdę.|Скорее всего, не приду.|C1
+oczywiście|конечно, разумеется|очыВИшьче|відавочна|Oczywiście, że tak!|Конечно, да!|C1
+niestety|к сожалению|ньеСТЭты|на жаль|Niestety nie mogę.|К сожалению, не могу.|C1
+jednak|однако, всё же|ЕДнак|аднак|Jednak masz rację.|Всё-таки ты права.|C1
+poza tym|кроме того|ПОза ТЫМ|апрача таго|Poza tym mam mało czasu.|К тому же у меня мало времени.|C1
+tym bardziej|тем более|тым БАРдзей|тым больш|Tym bardziej musisz iść.|Тем более ты должна идти.|C1
+szkoda gadać|да что тут говорить|ШКОда ГАдачь|—|Szkoda gadać, nic nie wyszło.|Что говорить, ничего не вышло.|C1
+nie do wiary|не может быть|не до ВЬЯры|—|Nie do wiary, wygrałam!|Не может быть, я выиграла!|C1
+ale numer|ну и дела|АЛЕ НУмер|—|Ale numer, znowu pada!|Ну и дела, опять дождь!|C1
+o rany|ох, ничего себе|о РАны|—|O rany, już tak późno!|Ох, уже так поздно!|C1
+cud, miód|просто чудесно|ЦУТ МЬЮТ|—|Cud, miód, mamy wolne!|Чудесно, у нас выходной!|C1
+mam dość|с меня хватит|мам ДОШЧь|досыць|Mam dość tego hałasu.|С меня хватит этого шума.|C1
+odpuść|брось, не парься|ОТпушчь|адпусці|Odpuść sobie, nie warto.|Брось, не стоит.|C1
+daj spokój|да ладно, оставь|дай СПОкуй|дай спакой|Daj spokój, to nic takiego.|Да ладно, это ерунда.|C1
+jak najbardziej|совершенно верно|як найБАРдзей|безумоўна|Jak najbardziej się zgadzam.|Совершенно согласна.|C1
+mieć muchy w nosie|капризничать, быть не в духе|МЕчь МУхы в НОше|—|Dziś ma muchy w nosie.|Сегодня он не в духе.|C2
+pasować jak pięść do nosa|совсем не подходить|паСОвачь як ПЬЕНШЧь до НОса|—|To pasuje jak pięść do nosa.|Это совсем не подходит.|C2
+bułka z masłem|проще простого|БУука з МАсуем|—|Ten test to bułka z masłem.|Этот тест — проще простого.|C2
+kropla w morzu|капля в море|КРОпля в МОжу|кропля ў моры|To kropla w morzu potrzeb.|Это капля в море нужд.|C2
+gruba ryba|шишка, важная птица|ГРУба РЫба|—|On to gruba ryba w firmie.|Он важная шишка в фирме.|C2
+wziąć się w garść|взять себя в руки|ВЬЖОНЧь шэ в ГАРШЧь|узяць сябе ў рукі|Weź się w garść!|Возьми себя в руки!|C2
+mieć głowę na karku|быть толковым|МЕчь ГУОве на КАРку|мець галаву на плячах|Ona ma głowę na karku.|Она очень толковая.|C2
+wpaść jak śliwka w kompot|угодить в переплёт|ВПАШЧЬ як ШЬЛИвка ф КОМпот|—|Wpadłem jak śliwka w kompot.|Я угодил в переплёт.|C2
+mówić jak do ściany|как об стену горох|МУвичь як до ШЬЧАны|як аб сцяну гарох|Mówię jak do ściany.|Говорю как об стену горох.|C2
+trzymać kciuki|держать кулачки|ТШЫмачь КЧУки|трымаць кулакі|Trzymam za ciebie kciuki!|Держу за тебя кулачки!|C2
+chodzić po cienkim lodzie|ходить по тонкому льду|ХОджичь по ЧЕНьким ЛОджэ|хадзіць па тонкім лёдзе|Chodzisz po cienkim lodzie.|Ты ходишь по тонкому льду.|C2
+mieć nosa|иметь чутьё|МЕчь НОса|мець нюх|Ona ma nosa do ludzi.|У неё чутьё на людей.|C2
+zbić z tropu|сбить с толку|ЗБИчь с ТРОпу|збіць з панталыку|To pytanie zbiło mnie z tropu.|Этот вопрос сбил меня с толку.|C2
+robić z igły widły|раздувать из мухи слона|РОбичь з ИГУы ВИдуы|рабіць са мухі слана|Nie rób z igły wideł.|Не раздувай из мухи слона.|C2
+położyć kres|положить конец|поУОжичь КРЭС|пакласці канец|Połóżmy kres kłótniom.|Положим конец ссорам.|C2
+dać radę|справиться|ДАчь РАдэ|даць рады|Dam radę!|Я справлюсь!|C1
+stawiać opór|сопротивляться|СТАвячь ОПур|аказваць супраціў|Nie stawiaj oporu.|Не сопротивляйся.|C2
+brać pod uwagę|принимать во внимание|БРАчь пот уВАгэ|браць пад увагу|Biorę to pod uwagę.|Принимаю это во внимание.|C1
+mieć na względzie|иметь в виду|МЕчь на ВЗГЛЭНдзе|мець на ўвазе|Miej to na względzie.|Имей это в виду.|C2
+w gruncie rzeczy|по сути|в ГРУНьче ЖЭчы|па сутнасці|W gruncie rzeczy to proste.|По сути, это просто.|C1
+zaniepokojony|встревоженный|занепокоЙОны|занепакоены|Jestem zaniepokojona.|Я встревожена.|C1
+wdzięczność|благодарность|ВДЖЭНчношчь|удзячнасць|Mam wielką wdzięczność.|Я очень благодарна.|C1
+zazdrość|зависть, ревность|ЗАздрошчь|зайздрасць|Zazdrość jest złym doradcą.|Зависть — плохой советчик.|C1
+rozczarowanie|разочарование|росчароВАнье|расчараванне|Poczułam rozczarowanie.|Я почувствовала разочарование.|C1
+osiągnięcie|достижение|ошьонгНЕНьче|дасягненне|To duże osiągnięcie.|Это большое достижение.|C1
+wyzwanie|вызов, челлендж|выЗВАнье|выклік|Lubię wyzwania.|Люблю вызовы.|C1
+doświadczenie|опыт|досьвьятЧЭнье|досвед|Mam doświadczenie w pracy.|У меня есть опыт работы.|C1
+odpowiedzialność|ответственность|отповьеДЖАльношчь|адказнасць|To moja odpowiedzialność.|Это моя ответственность.|C1
+uniwersytet|университет|униВЕРсытэт|універсітэт|Studiuję na uniwersytecie.|Я учусь в университете.|C1
+matematyka|математика|матэМАтыка|матэматыка|Matematyka jest trudna.|Математика трудная.|C1
+fizyka|физика|ФИзыка|фізіка|Lubię fizykę.|Люблю физику.|C1
+muzyka|музыка|МУзыка|музыка|Muzyka poprawia humor.|Музыка поднимает настроение.|C1
+gramatyka|грамматика|граМАтыка|граматыка|Polska gramatyka jest trudna.|Польская грамматика сложная.|C1
+polityka|политика|поЛИтыка|палітыка|Nie lubię rozmawiać o polityce.|Не люблю говорить о политике.|C1
+publiczność|публика, зрители|пуБЛИчношчь|публіка|Publiczność klaszcze.|Публика аплодирует.|C1
+wyobraźnia|воображение|выобРАЖьня|уява|Masz bogatą wyobraźnię.|У тебя богатое воображение.|C1
+sumienie|совесть|суМЕнье|сумленне|Mam czyste sumienie.|У меня чистая совесть.|C1
+przekonanie|убеждение|пшекоНАнье|перакананне|To moje głębokie przekonanie.|Это моё глубокое убеждение.|C1
+nieporozumienie|недоразумение|ньепорозуМЕнье|непаразуменне|To tylko nieporozumienie.|Это просто недоразумение.|C1
+spostrzeżenie|наблюдение|спостшеЖЭнье|назіранне|Ciekawe spostrzeżenie.|Интересное наблюдение.|C1
+dywan|ковёр|ДЫван|дыван|Dywan leży w pokoju.|Ковёр лежит в комнате.|A2|диван|диван по-польски = kanapa
+czaszka|череп|ЧАШка|чэрап|Czaszka to część szkieletu.|Череп — часть скелета.|B2|чашка|чашка по-польски = filiżanka
+owoce|фрукты|оВОце|садавіна|Jem owoce na deser.|Ем фрукты на десерт.|A2|овощи|овощи по-польски = warzywa
+lustro|зеркало|ЛЮстро|люстэрка|Patrzę w lustro.|Смотрю в зеркало.|A2|люстра|люстра по-польски = żyrandol
+puszka|банка (жестяная)|ПУШка|бляшанка|Otwieram puszkę.|Открываю банку.|B1|пушка|пушка по-польски = armata
+krawat|галстук|КРАват|гальштук|Tata nosi krawat.|Папа носит галстук.|B1|кровать|кровать по-польски = łóżko
+bielizna|нижнее бельё|бьеЛИзна|бялізна|Kupuję nową bieliznę.|Покупаю новое бельё.|B2|белизна|белизна по-польски = biel
+mandat|штраф (квитанция)|МАНдат|штраф|Dostałem mandat za parkowanie.|Я получил штраф за парковку.|B2|мандат (документ)|mandat чаще = штраф за нарушение
+dowód|доказательство; удостоверение личности|ДОвуд|доказ|Pokaż dowód osobisty.|Покажи удостоверение личности.|B2|довод|довод по-польски = argument
+pierogi|вареники|пеРОги|варэнікі|Lubię pierogi z serem.|Люблю вареники с сыром.|A2|пироги|пирог по-польски = ciasto; pierogi — это вареники
+śliwka|слива|ШЬЛИвка|сліва|Śliwka jest słodka.|Слива сладкая.|A2|сливки|сливки по-польски = śmietanka
+uroda|красота (внешность)|уРОда|прыгажосць|Ona ma piękną urodę.|У неё красивая внешность.|B2|урод|урод по-польски = brzydal
+gruby|толстый|ГРУбы|тоўсты|Ten kot jest gruby.|Этот кот толстый.|A2|грубый|грубый по-польски = niegrzeczny, szorstki
+zakaz|запрет|ЗАкас|забарона|Tu jest zakaz parkowania.|Здесь запрет парковки.|B1|заказ|заказ по-польски = zamówienie
+obraz|картина|ОБраз|карціна|Obraz wisi na ścianie.|Картина висит на стене.|B1|образ|образ по-польски = wizerunek
+pamiątka|сувенир|паМЬЁНтка|сувенір|Kupiłam pamiątkę z Krakowa.|Купила сувенир из Кракова.|B2|памятка|памятка по-польски = ulotka
+chory|больной|ХОры|хворы|Jestem chory i leżę w łóżku.|Я болен и лежу в кровати.|A2|хор|хор по-польски = chór
+zawód|профессия|ЗАвут|прафесія|Jaki jest twój zawód?|Какая у тебя профессия?|B1|завод|завод по-польски = fabryka
+wada|недостаток|ВАда|недахоп|Każdy ma wady.|У каждого есть недостатки.|B2|вода|вода по-польски = woda
+powód|причина|ПОвут|прычына|Znam powód.|Я знаю причину.|B2|повод|повод по-польски = okazja, pretekst
+kolej|железная дорога; очередь|КОлей|чыгунка|Jadę koleją do Berlina.|Еду поездом в Берлин.|B2|колея|колея по-польски = koleina
+miły|милый, приятный|МИуы|мілы|To miły chłopak.|Это приятный парень.|A2|мыло|мыло по-польски = mydło
+ciasto|торт, пирог; тесто|ЧАсто|цеста (тесто)|Piekę ciasto na urodziny.|Пеку торт на день рождения.|A2|часто|часто по-польски = często
+lody|мороженое|ЛОды|марожанае|Lubię lody waniliowe.|Люблю ванильное мороженое.|A1|лёд|лёд по-польски = lód
+owad|насекомое|ОВат|казюрка|Owad usiadł na stole.|Насекомое село на стол.|B2|овод|овод по-польски = giez
+wesele|свадьба|веСЕле|вяселле (= свадьба!)|Jadę na wesele kuzynki.|Еду на свадьбу кузины.|B2|веселье|веселье по-польски = zabawa
+przypadek|случай|пшыПАдек|выпадак|To był przypadek.|Это была случайность.|B2|припадок|припадок по-польски = atak
+próba|попытка; репетиция|ПРУба|спроба|To była dobra próba.|Это была хорошая попытка.|B2|проба|проба (образец) по-польски = próbka
+sprawa|дело|СПРАва|справа (= дело)|To moja sprawa.|Это моё дело.|B1|справа (= направо)|справа по-польски = z prawej
+mąka|мука (для выпечки)|МОНка|мука (мучная)|Potrzebuję mąki.|Мне нужна мука.|B1|мука (страдание)|страдание по-польски = męka`.split('\n').map((l,i)=>{const p=l.split('|');return{id:i,pl:p[0],ru:p[1],tr:p[2],by:p[3],ex:p[4],er:p[5],lv:p[6],f:p[7],fx:p[8]}});
+
+const SL=D.filter(w=>w.lv=='S'),TR=D.filter(w=>w.f);
+
+/* ══════════════════════════════════════════════════════════════════
+   UNIVERSAL SAVE SYSTEM — key + auto-migration from old keys
+   ══════════════════════════════════════════════════════════════════ */
+const SAVE_KEY='polski_hack_universal_save';
+const OLD_KEYS=['plk','polski_hack_save','polski_hack'];
+let S={};
+function loadSave(){
+  // try universal key first
+  try{const raw=localStorage.getItem(SAVE_KEY);if(raw){S=JSON.parse(raw);return}}catch(e){}
+  // migrate from old keys
+  for(const k of OLD_KEYS){
+    try{const raw=localStorage.getItem(k);if(raw){S=JSON.parse(raw);localStorage.setItem(SAVE_KEY,raw);localStorage.removeItem(k);return}}catch(e){}
+  }
+  S={};
+}
+loadSave();
+S.c=S.c||{};S.sc=S.sc||0;S.d=S.d||{};S.badges=S.badges||{};S.sec=S.sec||0;S.bz=S.bz||0;
+const save=()=>{try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}};
+
+/* ══════════════════════════════════════════════════════════════════
+   RANKS / LEVELS
+   ══════════════════════════════════════════════════════════════════ */
+const RANKS=[
+  {lvl:1,min:0,title:'Цифровой турист'},
+  {lvl:2,min:150,title:'Новичок сети'},
+  {lvl:3,min:350,title:'Польский сканер'},
+  {lvl:4,min:600,title:'Кибер-лингвист'},
+  {lvl:5,min:900,title:'Взломщик A2'},
+  {lvl:6,min:1300,title:'Мастер BY-LINK'},
+  {lvl:7,min:1800,title:'Охотник на ловушки'},
+  {lvl:8,min:2400,title:'Нейро-полиглот'},
+  {lvl:9,min:3200,title:'Взломщик C1'},
+  {lvl:10,min:4200,title:'Легенда Варшавы'}
+];
+function getRank(xp){let r=RANKS[0];for(const k of RANKS){if(xp>=k.min)r=k}return r}
+function getNextRank(xp){for(const k of RANKS){if(xp<k.min)return k}return RANKS[RANKS.length-1]}
+
+/* ══════════════════════════════════════════════════════════════════
+   BADGES / ACHIEVEMENTS
+   ══════════════════════════════════════════════════════════════════ */
+const BADGES=[
+  {id:'first_hack',name:'Первый взлом',icon:'🔓',check:()=>Object.keys(S.c).length>=1},
+  {id:'slang_master',name:'Сленг-мастер',icon:'🕶',check:()=>SL.filter(w=>box(w)>=5).length>=10},
+  {id:'trap_hunter',name:'Охотник на ловушки',icon:'⚠',check:()=>TR.filter(w=>box(w)>=5).length>=5},
+  {id:'combo_x5',name:'Комбо ×5',icon:'⚡',check:()=>F.streak>=5},
+  {id:'memory_50',name:'50 слов в долгую',icon:'🧠',check:()=>D.filter(w=>box(w)>=5).length>=50},
+  {id:'xp_1000',name:'1000 XP',icon:'💎',check:()=>S.sc>=1000},
+  {id:'session_full',name:'Сессия пройдена',icon:'✅',check:()=>Object.keys(S.c).length>=8},
+  {id:'quest_done',name:'Квест-легенда',icon:'🎮',check:()=>S.questsDone>=3},
+  {id:'blitz_master',name:'Блиц-мастер',icon:'⏱',check:()=>S.bz>=20},
+  {id:'daily_hero',name:'Дневной герой',icon:'📅',check:()=>{const vals=Object.values(S.d);return vals.length>=3&&vals.some(v=>v>=8)}}
+];
+function checkBadges(){
+  let newlyEarned=[];
+  BADGES.forEach(b=>{
+    if(!S.badges[b.id]&&b.check()){
+      S.badges[b.id]=true;
+      newlyEarned.push(b);
+    }
+  });
+  if(newlyEarned.length){save();newlyEarned.forEach(b=>{L(`[🏅 ДОСТИЖЕНИЕ] ${b.name}`);term()})}
+  return newlyEarned;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   SPACED REPETITION ENGINE
+   ══════════════════════════════════════════════════════════════════ */
+const box=w=>(S.c[w.id]||{b:1}).b;
+const wt=w=>box(w)>=5?.3:box(w)<=2?3:1;
+const pick=p=>{let r=Math.random()*p.reduce((a,w)=>a+wt(w),0);for(const w of p){r-=wt(w);if(r<=0)return w}return p[0]};
+
+function rate(w,r){
+  const c=S.c[w.id]=S.c[w.id]||{b:1,n:0};
+  c.n++;c.b=r=='e'?Math.min(5,c.b+2):r=='n'?Math.min(5,c.b+1):r=='h'?Math.max(1,c.b-1):1;
+  save();
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   AUDIO ENGINE
+   ══════════════════════════════════════════════════════════════════ */
+let slow=false,AC;
+function tn(f,d,ty,g,w){if(S.sfx===false)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),k=AC.createGain(),t=AC.currentTime+(w||0);o.type=ty||'sine';o.frequency.setValueAtTime(f,t);k.gain.setValueAtTime(g||.07,t);k.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(k);k.connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const beep=f=>tn(f,.12,'sine'),tick=()=>{tn(1400,.05,'sine',.05);tn(2100,.08,'sine',.03,.02)},ding=()=>{tn(1568,.5,'sine',.06);tn(2093,.6,'sine',.04,.08)},term=()=>{[0,1,2,3,4].forEach(i=>tn(300+Math.random()*900,.06,'square',.03,i*.06))};
+
+function say(t){
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(t);
+    u.lang='pl-PL';u.rate=slow?.55:1;
+    const v=speechSynthesis.getVoices().find(v=>v.lang.replace('_','-').startsWith('pl'));
+    if(v)u.voice=v;
+    speechSynthesis.speak(u);
+    // trigger equalizer animation
+    const eq=document.getElementById('eq-'+(window._eqId||0));
+    if(eq){eq.style.display='inline-flex';setTimeout(()=>{eq.style.display='none'},1500)}
+  }catch(e){}
+}
+
+let _eqCounter=0;
+function eqHTML(){
+  const id=++_eqCounter;
+  return `<span class="eq" id="eq-${id}" style="display:none"><i></i><i></i><i></i><i></i></span>`;
+}
+const sp=t=>`<button class="btn g" style="min-width:44px;padding:6px 8px" onclick="say('${t.replace(/'/g,"\\'")}');window._eqId=${_eqCounter}">🔊</button>`;
+const speedBtn=()=>`<button class="btn g" onclick="slow=!slow;this.textContent=slow?'🐢 медленно':'🐇 обычно'">${slow?'🐢 медленно':'🐇 обычно'}</button>`;
+
+/* ══════════════════════════════════════════════════════════════════
+   HELPERS
+   ══════════════════════════════════════════════════════════════════ */
+const info=w=>`<div class=tr>${w.pl} [${w.tr}] — <b>${w.ru}</b></div><div class=by>[BY-LINK] ${w.by}</div>${w.f?`<div class="by trapbox"><span class=trap>⚠️ TRAP</span> не «${w.f}» — ${w.fx}</div>`:''}<i>${w.ex} — ${w.er}</i> ${sp(w.ex)}`;
+
+function mc(el,q,correct,wrongs,done){
+  const o=sh([correct,...wrongs]);
+  el.insertAdjacentHTML('beforeend',`<div class=q>${q}</div>`);
+  const b=document.createElement('div');b.className='opts';
+  o.forEach(t=>{
+    const x=document.createElement('button');x.className='btn';x.innerHTML=t;
+    x.onclick=()=>{
+      [...b.children].forEach(y=>{y.disabled=1;if(y.innerHTML==correct)y.classList.add('ok')});
+      if(t!=correct)x.classList.add('bad');
+      done(t==correct);
+    };
+    b.appendChild(x);
+  });
+  el.appendChild(b);
+}
+
+const others=(w,n,pool=D,k='ru')=>sh(pool.filter(x=>x.id!=w.id&&x[k]!=w[k])).slice(0,n).map(x=>x[k]);
+
+/* ══════════════════════════════════════════════════════════════════
+   COMBO ENGINE
+   ══════════════════════════════════════════════════════════════════ */
+let F={streak:0,sc:0,n:0,max:8,last:''};
+const mult=()=>F.streak>=7?5:F.streak>=4?3:F.streak>=2?2:1;
+
+function hit(ok){
+  if(ok){
+    F.streak++;
+    const p=10*mult();
+    F.sc+=p;S.sc+=p;
+    beep(500+F.streak*50);
+    if(mult()>1){ding();$('#main').classList.add('gl');setTimeout(()=>$('#main').classList.remove('gl'),500)}
+  }else{
+    F.streak=0;beep(160);
+  }
+  save();
+  const h=$('#hud');
+  if(h)h.innerHTML=`<span>STREAK ×${mult()} (${F.streak})</span><span>XP ${F.sc}</span>`;
+  // update mascot charge
+  updateMascot();
+  // update XP bar
+  updateXPBar();
+  // check badges
+  checkBadges();
+}
+
+function updateXPBar(){
+  const rank=getRank(S.sc),next=getNextRank(S.sc);
+  const curMin=rank.min,nextMin=next.min;
+  const pct=nextMin>curMin?Math.min(100,(S.sc-curMin)/(nextMin-curMin)*100):100;
+  const el=$('#xp-fill');if(el)el.style.width=pct+'%';
+  const t=$('#xp-title');if(t)t.textContent=`Уровень ${rank.lvl}: ${rank.title}`;
+  const n=$('#xp-num');if(n)n.textContent=`${S.sc} XP`;
+}
+
+function updateMascot(){
+  const learned=D.filter(w=>box(w)>=5).length;
+  const pct=Math.min(100,Math.round(learned/D.length*100));
+  const ct=$('#charge-text');if(ct)ct.textContent=pct;
+  const rings=document.querySelectorAll('#mascot-wrap ellipse');
+  rings.forEach(r=>{r.setAttribute('stroke-width',1.5+learned/D.length*2);});
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   VIEWS
+   ══════════════════════════════════════════════════════════════════ */
+const V={};
+let tab='flow';
+const tabs=[['flow','⚡ Поток'],['cards','🃏 Карточки'],['gram','📚 Грамматика'],['games','🎮 Игры'],['read','💬 Чтение'],['stat','📊 Прогресс'],['set','⚙ Настройки']];
+
+function go(t){
+  tab=t;
+  $('#nav').innerHTML=tabs.map(([k,n])=>`<button class="${k==t?'on':''}" onclick="go('${k}')">${n}</button>`).join('')+`<button onclick="tgl()">${S.sfx===false?'🔇 SFX: Выкл':'🔊 SFX: Вкл'}</button>`;
+  V[t]();
+  updateXPBar();
+  upd();
+}
+
+/* ── FLOW ── */
+V.flow=()=>{
+  const P=D.filter(w=>w.lv!='S'),w=P[Math.floor(Date.now()/864e5)%P.length];
+  const hard=D.filter(x=>S.c[x.id]&&box(x)<=2).slice(0,10);
+  $('#main').innerHTML=`
+<div class=glass><h3>⚡ Нейро-Поток</h3>Сессия из 8 шагов: карточки, аудирование, сленг, ловушки. Сложные слова выпадают в 3 раза чаще.
+<div class=opts><button class=btn onclick="startFlow()">▶ Быстрый старт сессии</button><button class="btn ok" onclick="go('games');gBlitz()">⏱ Блиц-взлом 60 сек</button></div></div>
+<div class=glass><small>[CARD_OF_THE_DAY] ${today}</small>
+<div class=sc><div class=fi onclick="this.classList.toggle('f')"><div class=fa><div class=big>${w.pl}</div><small>вспомни перевод и нажми, чтобы перевернуть</small></div><div class=fb>${info(w)}</div></div></div>
+<div style="text-align:center">${sp(w.pl)}</div>
+<div class=opts style="grid-template-columns:repeat(3,1fr)"><button class="btn g" onclick="cdr('h')">Сложно</button><button class=btn onclick="cdr('n')">Норм</button><button class="btn ok" onclick="cdr('e')">Легко</button></div></div>
+<div class=glass><small>[REVIEW_QUEUE] слова на повтор</small><div class=chips style="margin-top:8px">${hard.length?hard.map(x=>`<span class=chip onclick="say('${x.pl}')">🔊 ${x.pl}</span>`).join(''):'Пока пусто: пройди сессию, и сложные слова появятся здесь'}</div></div>
+<div class=glass><small>[BADGES_PREVIEW] достижения</small>${badgeGrid(3)}</div>`;
+  window.cdr=r=>{rate(w,r);go('flow')};
+};
+
+function startFlow(){F={streak:0,sc:0,n:0,max:8,last:''};step()}
+function step(){
+  const m=$('#main');
+  if(F.n>=F.max)return end();
+  m.innerHTML=`<div id=bar><i style="width:${F.n/F.max*100}%"></i></div><div class=hud id=hud><span>STREAK ×${mult()} (${F.streak})</span><span>XP ${F.sc}</span></div><div class=glass id=st></div>`;
+  const t=sh(['card','listen','chat','trap'].filter(x=>x!=F.last))[0];
+  F.last=t;const el=$('#st');F.n++;
+  const fin=(w,ok)=>{hit(ok);rate(w,ok?'n':'x');el.insertAdjacentHTML('beforeend',`<div class=glass>${info(w)}<br><br><button class=btn onclick="step()">Дальше ▶</button></div>`)};
+  if(t=='card'){
+    const w=pick(D);
+    el.innerHTML=`<small>[ACTIVE_RECALL]</small><div class=big>${w.pl} ${sp(w.pl)}</div><div style="text-align:center">Вспомни перевод, потом открой</div><div class=opts><button class=btn onclick="rv()">Показать ответ</button></div>`;
+    window.rv=()=>{el.innerHTML=`<div class=big>${w.pl}</div>${info(w)}<div class=q>Как легко вспомнилось?</div><div class=opts style="grid-template-columns:1fr 1fr">${[['e','Легко','ok'],['n','Норм',''],['h','Сложно','g'],['x','Ошибка','bad']].map(([r,n,c])=>`<button class="btn ${c}" onclick="rt('${r}')">${n}</button>`).join('')}</div>`};
+    window.rt=r=>{rate(w,r);hit(r=='e'||r=='n');step()};
+  }
+  else if(t=='listen'){const w=pick(D);el.innerHTML=`<small>[AUDIO_DECODE]</small><div class=big>🎧 ${sp(w.pl)}</div>`;say(w.pl);mc(el,'Что ты услышал(а)?',w.ru,others(w,3),ok=>fin(w,ok))}
+  else if(t=='chat'){const w=pick(SL);el.innerHTML=`<small>[SLANG_CHAT]</small><div class=msg><small>ziomek_01</small>${w.ex} ${sp(w.ex)}</div>`;mc(el,`Что значит «${w.pl}»?`,w.ru,others(w,3,SL),ok=>fin(w,ok))}
+  else{const w=pick(TR);el.innerHTML=`<small>[TRAP_DETECTOR]</small><div class=big>${w.pl} ${sp(w.pl)}</div>`;mc(el,`Что значит «${w.pl}»? Осторожно, ловушка!`,w.ru,[w.f,...others(w,2)],ok=>fin(w,ok))}
+}
+
+function end(){
+  $('#main').innerHTML=`<div id=bar><i style="width:100%"></i></div><div class=glass><h3>✔ Сессия завершена</h3>XP за сессию: <b>${F.sc}</b>. Оцени день от 1 до 10:<div class=chips style="margin:8px 0">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<span class=chip onclick="S.d['${today}']=${n};save();go('stat')">${n}</span>`).join('')}</div><button class=btn onclick="startFlow()">Ещё раунд</button></div>`;
+  checkBadges();
+}
+
+/* ── CARDS ── */
+let lv='all',ci=0;
+V.cards=()=>{
+  const L=D.filter(w=>lv=='all'?w.lv!='S':w.lv==lv);
+  ci=Math.min(ci,L.length-1);const w=L[ci];
+  $('#main').innerHTML=`<div class=chips>${['all','A1','A2','B1','B2','C1','C2',...(window.sec?['S']:[])].map(l=>`<span class="chip ${l==lv?'on':''}" onclick="lv='${l}';ci=0;V.cards()">${l=='all'?'Все':l=='S'?'Сленг':l}</span>`).join('')} ${speedBtn()}</div>
+<div class=sc><div class=fi id=fi onclick="this.classList.toggle('f')"><div class=fa><small>${w.lv} · ${ci+1}/${L.length} · коробка ${box(w)}/5</small><div class=big>${w.pl}</div><small>нажми, чтобы вспомнить и перевернуть</small></div><div class=fb>${info(w)}</div></div></div>
+<div class=opts style="grid-template-columns:repeat(3,1fr)"><button class="btn g" onclick="cr('h')">Сложно</button><button class=btn onclick="cr('n')">Норм</button><button class="btn ok" onclick="cr('e')">Легко</button></div>
+<div style="display:flex;justify-content:space-between"><button class="btn g" onclick="ci=(ci+L.length-1)%L.length;V.cards()">◀</button>${sp(w.pl)}<button class="btn g" onclick="ci=(ci+1)%L.length;V.cards()">▶</button></div>`;
+  window.cr=r=>{rate(w,r);ci=(ci+1)%L.length;V.cards()};
+};
+
+/* ── GRAMMAR ── */
+const T=(h,r)=>`<div style="overflow-x:auto"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(x=>`<tr>${x.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const G={
+'Звуки':T(['Буква','Звук','Пример'],[['ą','он/ом','mąż — МОНШ'],['ę','эн/эм','ręka — РЭНка'],['ć','мягкое «чь»','pić — ПИчь'],['ś','мягкое «шь»','śniadanie'],['ź','мягкое «жь»','źle — ЖЬле'],['ń','«нь»','koń — конь'],['ł','как «у» неслоговое','mały — МАуы'],['ó','«у»','mój — муй'],['ż, rz','«ж»','żaba, rzeka'],['sz / cz','«ш» / «ч»','szkoła / czas'],['dz / dż','«дз» / «дж»','dzień / dżem'],['ch, h','оба «х»','chleb, herbata']]),
+'Падежи':T(['Падеж','Вопрос','kot','Окончание','Бел. аналог'],[['Mianownik','kto? co?','kot','—','Н.: кот'],['Dopełniacz','kogo? czego?','kota','-a / -u','Р.: ката'],['Celownik','komu? czemu?','kotu','-owi / -u','Д.: кату'],['Biernik','kogo? co?','kota','= Dop. (одуш.)','В.: ката'],['Narzędnik','(z) kim? czym?','kotem','-em','Т.: катом'],['Miejscownik','(o) kim? czym?','(o) kocie','-ie / -u','М.: (аб) кату'],['Wołacz','о!','kocie!','-ie / -u','звательный в бел. почти исчез']]),
+'Глаголы':T(['','być (быть)','mieć (иметь)','mówić (говорить)'],[['ja','jestem','mam','mówię'],['ty','jesteś','masz','mówisz'],['on/ona','jest','ma','mówi'],['my','jesteśmy','mamy','mówimy'],['wy','jesteście','macie','mówicie'],['oni','są','mają','mówią']]),
+'Орфография':T(['Пара','Подсказка','Пример'],[['ó / u','ó чередуется с o: проверь формой слова','stół — stoły (бел. стол)'],['rz / ż','rz часто там, где бел. р; ż — где бел. ж','rzeka — рака; żyć — жыць'],['ch / h','ch = бел. х; h = бел. г','chleb — хлеб; herbata — гарбата']]),
+'Ловушки':T(['🇵🇱 Польский','Значит','🇧🇾 Белорусский','⚠️ Не путай с'],TR.map(w=>[w.pl+' ['+w.tr+']',w.ru,w.by,w.f+' — '+w.fx]))};
+let gt='Звуки';
+V.gram=()=>{$('#main').innerHTML=`<div class=chips>${Object.keys(G).map(k=>`<span class="chip ${k==gt?'on':''}" onclick="gt='${k}';V.gram()">${k}</span>`).join('')}</div><div class=glass>${G[gt]}</div>`};
+
+/* ── GAMES ── */
+V.games=()=>{$('#main').innerHTML=`<div class=glass><h3>Игры</h3><button class=btn onclick="gSlang()">🕵 Дешифровщик сленга</button> <button class=btn onclick="gBuild()">🧩 Собери фразу</button> <button class=btn onclick="gQuest()">💬 Кибер-квест</button> <button class=btn onclick="gBlitz()">⏱ Блиц-взлом</button></div><div id=gm></div>`};
+
+function gSlang(){
+  const w=sh(SL)[0],d=Math.random()<.5,el=$('#gm');
+  el.innerHTML='<div class=glass id=g></div>';
+  const g=$('#g');
+  const nx=`<br><button class=btn onclick="gSlang()">Дальше ▶</button>`;
+  if(d)mc(g,`Что значит <b>${w.pl}</b>? ${sp(w.pl)}`,w.ru,others(w,3,SL),ok=>{hit(ok);g.insertAdjacentHTML('beforeend',info(w)+nx)});
+  else mc(g,`Как сказать «${w.ru}» по-молодёжному?`,w.pl,others(w,3,SL,'pl'),ok=>{hit(ok);g.insertAdjacentHTML('beforeend',info(w)+nx)});
+}
+
+function gBuild(){
+  const w=sh(D.filter(x=>x.ex.split(' ').length>=3))[0],tk=w.ex.replace(/[.!?,]/g,'').split(' '),el=$('#gm');
+  el.innerHTML=`<div class=glass><div class=q>Переведи: «${w.er}»</div><div id=ans></div><div id=pool style="margin:8px 0"></div><button class="btn g" onclick="gBuild()">Новая</button> <button class=btn onclick="chk()">Проверить</button><div id=res></div></div>`;
+  sh(tk).forEach(t=>{const b=document.createElement('button');b.className='btn tok';b.textContent=t;b.onclick=()=>{b.parentNode.id=='pool'?$('#ans').appendChild(b):$('#pool').appendChild(b)};$('#pool').appendChild(b)});
+  window.chk=()=>{const a=[...$('#ans').children].map(x=>x.textContent).join(' '),ok=a==tk.join(' ');hit(ok);$('#res').innerHTML=ok?`<b>✔ Верно!</b> ${w.ex} ${sp(w.ex)}`:`✘ Правильно: <b>${w.ex}</b> ${sp(w.ex)}`};
+}
+
+/* ── READING ── */
+const DL=[
+  {t:'Знакомство',l:[['Ola','Cześć! Jak się masz?','Привет! Как дела?'],['Ty','Cześć! Dobrze, dziękuję. A ty?','Привет! Хорошо, спасибо. А ты?',1],['Ola','Git. Gdzie mieszkasz?','Норм. Где ты живёшь?'],['Ty','Mieszkam w Mińsku.','Я живу в Минске.',1]],q:'Где живёт собеседница (Ty)?',a:'В Минске',w:['В Варшаве','В Гданьске']},
+  {t:'Планы',l:[['Kuba','Idziemy dziś na pizzę?','Идём сегодня на пиццу?'],['Ola','Baza! O której?','Ок! Во сколько?',1],['Kuba','O szóstej.','В шесть.'],['Ola','Essa, do zobaczenia!','Кайф, до встречи!',1]],q:'Что значит «baza» в ответе Оли?',a:'Ок, согласна',w:['Нет, не хочу','База отдыха']},
+  {t:'Потеряшка',l:[['Ola','Zapomniałam telefonu!','Я забыла телефон!'],['Kuba','Ale przypał!','Вот это косяк!',1],['Ola','Poczekaj, szukam go w domu.','Подожди, ищу его дома.']],q:'Что забыла Оля?',a:'Телефон',w:['Ключи','Хлеб']},
+  {t:'☕ Заказ кофе и еды',by:'proszę ≈ «прашу»; dziękuję ≈ «дзякую»; na wynos — буквально «на вынос».',q:'Что значит «na wynos»?',a:'С собой',w:['Здесь','В кредит'],l:[['Barista','Dzień dobry! Co podać?','Добрый день! Что вам подать?'],['Ty','Poproszę cappuccino i szarlotkę.','Мне капучино и яблочный пирог.',1],['Barista','Na miejscu czy na wynos?','Здесь или с собой?'],['Ty','Na wynos, dziękuję.','С собой, спасибо.',1]]},
+  {t:'🚌 Билет на транспорт',by:'bilet — «білет»; przystanek — «прыпынак»; przepraszam — «перапрашаць».',q:'Где купить билет?',a:'В автомате на остановке',w:['В банке','В поликлинике'],l:[['Ty','Przepraszam, gdzie kupię bilet na autobus?','Извините, где купить билет на автобус?',1],['Pani','W automacie przy przystanku.','В автомате на остановке.'],['Ty','Ile kosztuje bilet jednorazowy?','Сколько стоит разовый билет?',1],['Pani','Kilka złotych, zależy od miasta.','Несколько злотых, зависит от города.']]},
+  {t:'🏥 В поликлинике',by:'głowa — «галава»; zmęczona — «стомленая»; odpoczywać — «адпачываць»; dużo — «шмат» (бел. «дужа» = очень!).',q:'Что посоветовал врач?',a:'Отдыхать и пить воду',w:['Много работать','Не пить воду'],l:[['Ty','Dzień dobry, boli mnie głowa od trzech dni.','Добрый день, у меня три дня болит голова.',1],['Lekarz','Ma pani gorączkę?','У вас есть температура?'],['Ty','Nie, ale jestem bardzo zmęczona.','Нет, но я очень устала.',1],['Lekarz','Proszę odpoczywać i pić dużo wody.','Отдыхайте и пейте много воды.']]},
+  {t:'🗺 Как пройти',by:'prosto — «проста»; daleko — «далёка»; dworzec — «вакзал».',q:'Куда повернуть у аптеки?',a:'Налево',w:['Направо','Назад'],l:[['Ty','Przepraszam, jak dojść na dworzec?','Извините, как дойти до вокзала?',1],['Pan','Prosto, a potem w lewo przy aptece.','Прямо, потом налево у аптеки.'],['Ty','To daleko stąd?','Это далеко отсюда?',1],['Pan','Nie, jakieś dziesięć minut pieszo.','Нет, минут десять пешком.']]},
+  {t:'📱 Чат: сокращения',by:'nwm = nie wiem («не ведаю»); wgl = w ogóle («увогуле»); kc = kocham («кахаю»); zw = zaraz wracam («зараз вярнуся»).',q:'Что значит «zw»?',a:'Zaraz wracam — скоро вернусь',w:['Za wcześnie — слишком рано','Zero wątpliwości — без сомнений'],l:[['Ola','Elo! Wgl nie ogarniam tej lekcji. Nwm, co robić.','Хай! Вообще не въезжаю в этот урок. Не знаю, что делать.'],['Ty','Spoko, pomogę! Zw, idę po zeszyt.','Ладно, помогу! Сейчас вернусь, схожу за тетрадью.',1],['Ola','Kc cię, jesteś najlepsza!','Люблю тебя, ты лучшая!']]},
+  {t:'😂 Чат: мемы',by:'beka — сленг, аналога нет; kot — «кот»; mem — «мем».',q:'Что значит «beka»?',a:'Ржака, прикол',w:['Беда','Булка'],l:[['Kuba','Ten mem jest mega beka xD','Этот мем — супер ржака xD'],['Ty','Padłam ze śmiechu! Wyślij mi jeszcze.','Упала от смеха! Отправь ещё.',1],['Kuba','Spoko. Mam jeszcze sztos z kotem.','Ладно. У меня есть ещё огонь с котом.']]},
+  {t:'🎮 Чат: геймеры',by:'obiad — «абед»; spóźnić się — «спазніцца»; gramy — «граем».',q:'Что ответил(а) Ty?',a:'Согласился(ась), но сначала обед',w:['Отказался(ась)','Сказал(а), что опоздает'],l:[['Ziomek','Gramy dziś wieczorem? Mam przypał z lekcjami, ale luz.','Играем сегодня вечером? У меня косяк с уроками, но не парюсь.'],['Ty','Jasne! Tylko zw, muszę zjeść obiad.','Конечно! Только сейчас вернусь, надо поесть.',1],['Ziomek','Essa! Pls, nie spóźnij się.','Кайф! Пожалуйста, не опаздывай.']]},
+  {t:'💔 Чат: эмоции',by:'smutna — «смутная»; spina — сленг; kciuki — «кулакі» (трымаць кулакі).',q:'Как чувствует себя Ola в начале?',a:'Грустно и напряжённо',w:['Весело','Скучно'],l:[['Ola','Wgl się nie odzywa. Mam spinę i jestem smutna.','Вообще не пишет. У меня напряг и мне грустно.'],['Ty','Daj spokój, nie warto. Trzymam kciuki, kc!','Да ладно, не стоит. Держу кулачки, люблю!',1],['Ola','Dzięki, jesteś git. Lipa dziś, ale będzie lepiej.','Спасибо, ты норм. Сегодня облом, но станет лучше.']]}
+];
+const TX=[
+  {t:'Ania',p:'Mam na imię Ania. Mieszkam w małym mieście. Mam psa i kota. Rano jem śniadanie i piję herbatę.',r:'Меня зовут Аня. Я живу в маленьком городе. У меня есть собака и кот. Утром я ем завтрак и пью чай.',q:'Что пьёт Аня утром?',a:'Чай',w:['Молоко','Воду']},
+  {t:'W sklepie',p:'W sklepie kupuję chleb i mleko. Dziś nie mam dużo czasu. Czekam na autobus.',r:'В магазине я покупаю хлеб и молоко. Сегодня у меня мало времени. Я жду автобус.',q:'Что покупает автор?',a:'Хлеб и молоко',w:['Чай и сахар','Икру']},
+  {t:'TikTok: понедельник (A2)',p:'Dzisiaj spóźniłam się na autobus! Pada deszcz, mam mokre buty i zero energii. Ale jest kawa, więc jakoś żyję. #poniedziałek',r:'Сегодня я опоздала на автобус! Идёт дождь, у меня мокрая обувь и ноль энергии. Но есть кофе, так что как-то живу. #понедельник',qs:[['Что случилось утром?','Автор опоздала на автобус',['Автор потеряла телефон','Автор выиграла матч']],['Какая погода?','Идёт дождь',['Идёт снег','Солнечно']],['Что помогает автору?','Кофе',['Музыка','Сон']]]},
+  {t:'Пост: рецепт (A2)',p:'Dziś robię pierogi z serem. Najpierw robię ciasto z mąki i wody. Potem lepię pierogi i gotuję je pięć minut. Smacznego!',r:'Сегодня делаю вареники с сыром. Сначала замешиваю тесто из муки и воды. Потом леплю вареники и варю их пять минут. Приятного аппетита!',qs:[['Что готовит автор?','Вареники с сыром',['Пирог с яблоками','Суп']],['Из чего тесто?','Из муки и воды',['Из хлеба и молока','Из сахара']],['Сколько варить?','Пять минут',['Час','Десять минут']]]},
+  {t:'История: потерянный телефон (B1)',p:'Ania szukała telefonu w całym domu. Sprawdziła kuchnię, pokój i łazienkę. W końcu zadzwoniła z numeru brata i usłyszała dźwięk z plecaka. Telefon cały czas był w plecaku!',r:'Аня искала телефон по всему дому. Проверила кухню, комнату и ванную. Наконец позвонила с номера брата и услышала звук из рюкзака. Телефон всё время был в рюкзаке!',qs:[['Что искала Аня?','Телефон',['Ключи','Кошелёк']],['Как она его нашла?','Позвонила с номера брата',['Спросила маму','Нашла на кухне']],['Где был телефон?','В рюкзаке',['В ванной','На кухне']]]},
+  {t:'Пост: лайфхак для учёбы (B1)',p:'Mam sprawdzony sposób na naukę: uczę się po dwadzieścia pięć minut, a potem robię pięć minut przerwy. Dzięki temu wszystko pamiętam i nie jestem aż tak zmęczona. Polecam każdemu!',r:'У меня есть проверенный способ учиться: учусь по двадцать пять минут, потом делаю пятиминутный перерыв. Благодаря этому я всё помню и не так устаю. Советую всем!',qs:[['Сколько минут длится учёба?','25 минут',['5 минут','Час']],['Что автор делает потом?','Делает перерыв 5 минут',['Идёт спать','Сдаёт экзамен']],['Какой эффект?','Всё помнит и меньше устаёт',['Забывает всё','Не помогает']]]},
+  {t:'История: загадочный сосед (B2)',p:'Co wieczór słyszałem dziwny dźwięk zza ściany. Pewnego dnia nie wytrzymałem i zapukałem do sąsiada. Okazało się, że pan Marek uczy się grać na akordeonie, ale wstydzi się komuś o tym powiedzieć. Od tamtej pory gramy razem w każdy piątek.',r:'Каждый вечер я слышал странный звук из-за стены. Однажды не выдержал и постучал к соседу. Оказалось, что пан Марек учится играть на аккордеоне, но стесняется кому-то об этом сказать. С тех пор мы играем вместе каждую пятницу.',qs:[['Что слышал рассказчик?','Странный звук из-за стены',['Музыку с улицы','Крик']],['Что оказалось?','Сосед учится играть на аккордеоне',['Сосед ремонтирует мебель','Сосед поёт в хоре']],['Почему сосед молчал?','Стеснялся',['Боялся собаки','Не было времени']],['Когда они играют вместе?','Каждую пятницу',['Каждое утро','Раз в год']]]},
+  {t:'История: отменённый рейс (C1)',p:'Gdy dotarłam na lotnisko, okazało się, że mój lot odwołano z powodu mgły. Nie zamierzałam jednak tracić nadziei: zapytałam o następne połączenie i, ku mojemu zaskoczeniu, dostałam miejsce w pociągu do Berlina. W gruncie rzeczy ta podróż okazała się lepsza, niż planowałam.',r:'Когда я добралась до аэропорта, оказалось, что мой рейс отменили из-за тумана. Однако я не собиралась терять надежду: спросила о следующем сообщении и, к моему удивлению, получила место в поезде до Берлина. По сути, эта поездка оказалась лучше, чем я планировала.',qs:[['Почему отменили рейс?','Из-за тумана',['Из-за забастовки','Из-за снега']],['Что сделала героиня?','Спросила о другом сообщении',['Пошла домой','Купила машину']],['Чем закончилась поездка?','Поездом в Берлин, и вышло лучше планов',['Она осталась в аэропорту','Она вернулась домой']]]}
+];
+
+V.read=()=>{
+  $('#main').innerHTML=`<div class=glass><div class=chips>${speedBtn()}</div></div>`+
+  DL.map((d,i)=>`<div class=glass id=d${i}><h3>💬 ${d.t}</h3>${d.l.map(l=>`<div class="msg ${l[3]?'me':''}"><small>${l[0]}</small>${l[1]} ${sp(l[1])}<br><i>${l[2]}</i></div>`).join('')}${d.by?`<div class=by>[BY-LINK] ${d.by}</div>`:''}</div>`).join('')+
+  TX.map((d,i)=>`<div class=glass id=x${i}><h3>📖 ${d.t}</h3>${d.p} ${sp(d.p)}<br><details><summary style="cursor:pointer;color:#7ff">Показать перевод</summary><i>${d.r}</i></details></div>`).join('');
+  DL.forEach((d,i)=>mc($('#d'+i),d.q,d.a,d.w,hit));
+  TX.forEach((d,i)=>(d.qs||[[d.q,d.a,d.w]]).forEach(([q,a,w])=>mc($('#x'+i),q,a,w,hit)));
+};
+
+/* ── STATS / PROGRESS ── */
+V.stat=()=>{
+  const n=D.filter(w=>box(w)>=5).length;
+  const p=D.filter(w=>S.c[w.id]&&box(w)<5).length;
+  $('#main').innerHTML=`
+<div class=glass><h3>📊 Прогресс</h3>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+<div><div class=rt>XP</div><div class=rn style="font-size:26px">${S.sc}</div></div>
+<div><div class=rt>Взломано</div><div class=rn style="font-size:26px">${n}/${D.length}</div></div>
+</div>
+<div style="margin-top:10px"><b>Уровень:</b> ${getRank(S.sc).lvl} — ${getRank(S.sc).title}</div>
+<div><b>Оценки дней:</b> ${Object.entries(S.d).slice(-7).map(([d,v])=>`${d}: ${v}/10`).join(' · ')||'пока нет'}</div>
+</div>
+<div class=glass><b>🏅 Достижения</b>${badgeGrid(10)}</div>
+<div class=glass><b>Шкала памяти</b><br>${D.map(w=>`<div>${w.pl} <span class=mb><i style="width:${box(w)*20}%"></i></span> ${box(w)>=5?'🔓':box(w)+'/5'}</div>`).join('')}<br><button class="btn bad" onclick="if(confirm('Стереть прогресс?')){S={c:{},sc:0,d:{},badges:{},sec:0};save();V.stat()}">Сброс</button></div>`;
+};
+
+function badgeGrid(max){
+  return `<div class="badge-grid">${BADGES.slice(0,max).map(b=>`<div class="badge ${S.badges[b.id]?'earned':''}" title="${b.name}"><div class=badge-icon style="font-size:32px;line-height:44px">${b.icon}</div><div class=badge-name>${b.name}</div></div>`).join('')}</div>`;
+}
+
+/* ── SETTINGS / BACKUP ── */
+V.set=()=>{
+  $('#main').innerHTML=`
+<div class=glass><h3>⚙ Резервная копия</h3>
+<p>Скачай файл прогресса или скопируй код — потом загрузишь на любом устройстве.</p>
+<div class=opts style="grid-template-columns:1fr 1fr">
+<button class=btn onclick="bkGet()">💾 Скачать файл</button>
+<button class=btn onclick="bkSetFromFile()">📂 Загрузить файл</button>
+</div>
+<textarea id=bk rows=5 style="width:100%;margin-top:8px;font:11px Consolas,monospace" placeholder="Или вставь код прогресса сюда..."></textarea>
+<button class=btn onclick="bkSet()" style="margin-top:6px">📥 Загрузить код</button>
+<div id=bkr class=q></div>
+</div>
+<div class=glass><h3>🔊 Звук и озвучка</h3>
+<button class=btn onclick="tgl()">${S.sfx===false?'🔇 Включить SFX':'🔊 Выключить SFX'}</button>
+</div>`;
+};
+
+function bkGet(){
+  const data=JSON.stringify(S);
+  const blob=new Blob([data],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download='polski-progress.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  const t=$('#bk');
+  if(t){t.value=btoa(encodeURIComponent(data));t.select();try{navigator.clipboard.writeText(t.value)}catch(e){}}
+  const r=$('#bkr');if(r)r.textContent='✔ Файл скачан, код скопирован в буфер.';
+}
+
+function bkSetFromFile(){
+  const inp=document.createElement('input');
+  inp.type='file';inp.accept='.json,.txt';
+  inp.onchange=e=>{
+    const f=e.target.files[0];if(!f)return;
+    const r=new FileReader();
+    r.onload=ev=>{
+      try{
+        const o=JSON.parse(ev.target.result);
+        if(!o||typeof o.c!='object')throw 0;
+        if(!confirm('Заменить текущий прогресс загруженным?'))return;
+        S=Object.assign({c:{},sc:0,d:{},badges:{},sec:0},o);
+        save();updateXPBar();
+        const res=$('#bkr');if(res)res.textContent='✔ Прогресс загружен: '+S.sc+' XP';
+        go('flow');
+      }catch(err){alert('Неверный файл')}
+    };
+    r.readAsText(f);
+  };
+  inp.click();
+}
+
+function bkSet(){
+  try{
+    const o=JSON.parse(decodeURIComponent(atob($('#bk').value.trim())));
+    if(!o||typeof o.c!='object')throw 0;
+    if(!confirm('Заменить текущий прогресс загруженным?'))return;
+    S=Object.assign({c:{},sc:0,d:{},badges:{},sec:0},o);
+    save();updateXPBar();
+    $('#bkr').textContent='✔ Прогресс загружен: '+S.sc+' XP';
+    go('flow');
+  }catch(e){$('#bkr').textContent='✘ Неверный код'}
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   QUEST SYSTEM
+   ══════════════════════════════════════════════════════════════════ */
+const QS=[
+{t:'🎒 Знакомство в школе',n:'Kuba',s:[
+['Siema! Jesteś nowa w klasie?','Здарова! Ты новенькая в классе?',[
+['Cześć! Tak, jestem tu pierwszy dzień. A ty?','Spoko, miło cię poznać!',2,'Естественно и дружелюбно, плюс встречный вопрос.'],
+['Dzień dobry. Tak, jestem nową uczennicą.','Haha, ale formalnie! Luz, jesteśmy w jednej klasie.',1,'Грамматика верна, но для сверстника слишком официально.'],
+['Tak. Czego chcesz?','Ej, spokojnie, tylko pytam.',0,'Звучит агрессивно.']]],
+['Ogarniasz już plan lekcji? To lekka masakra.','Ты уже разобралась в расписании? Это лёгкая жесть.',[
+['Jeszcze nie, pomożesz mi?','Jasne! Chodź, pokażę ci salę.',2,'Просьба о помощи завязывает контакт.'],
+['Plan lekcji jest bardzo skomplikowany.','Fakt, trochę lipa.',1,'Правильно, но сухо; сленг сделал бы фразу живее.'],
+['Ale krindż, ten plan.','Eee... krindż to raczej o wstydzie, nie o planie.',0,'Krindż = стыдоба, к расписанию не подходит.']]],
+['Idziemy po lekcjach na pizzę?','Идём после уроков на пиццу?',[
+['Baza! O której?','Essa! O czwartej.',2,'Типичный ответ подростка.'],
+['Nie, spadam do domu.','Okej, nara!',1,'Естественно, но резко; мягче: «Sorki, dziś nie mogę».'],
+['Tak. Proszę bardzo.','Haha, ale z ciebie formalistka.',0,'«Proszę bardzo» отвечают на «спасибо», а не соглашаются.']]]]},
+{t:'🎧 Мемы и музыка',n:'Ola',s:[
+['Widziałaś ten mem? Ale beka!','Ты видела этот мем? Вот ржака!',[
+['Tak! Padłam ze śmiechu.','Haha, ja też! Wyślę ci więcej.',2,'«Padłam ze śmiechu» — живое «упала от смеха».'],
+['Nie widziałam, pokaż!','Zaraz wysyłam!',2,'Живая реакция и просьба.'],
+['Nie.','Eee, okej.',0,'Слишком коротко, разговор глохнет.']]],
+['Jakiej muzyki słuchasz? Ja jaram się nowym albumem.','Какую музыку слушаешь? Я фанатею от нового альбома.',[
+['Słucham różnych rzeczy. A co to za album?','Polecam! To totalny sztos.',2,'Встречный вопрос двигает разговор.'],
+['Słucham muzyki.','Okej, a jakiej?',1,'Верно, но коротко: добавь жанр или вопрос.'],
+['Ja słuchać muzyka.','Haha, uczysz się polskiego? Spoko!',0,'Правильно: «Słucham muzyki» (родительный падеж).']]],
+['Wyślę ci playlistę na czacie. Będzie git?','Отправлю тебе плейлист в чате. Будет норм?',[
+['Pewnie, dzięki! Mega!','Essa, zaraz leci!',2,'Тепло и по-молодёжному.'],
+['Dziękuję bardzo za playlistę.','Luz, nie ma za co.',1,'Вежливо, но слишком официально для друзей.'],
+['To lipa.','Ał, serio?',0,'«Lipa» = облом; прозвучало как обида.']]]]},
+{t:'🏙 Прогулка по городу',n:'Kuba',s:[
+['Elo! Gdzie idziemy? Mam ochotę na spacer.','Хай! Куда идём? Хочу прогуляться.',[
+['Chodźmy do parku, tam jest ładnie.','Spoko, w parku jest luz.',2,'«Chodźmy» — идеальное «пойдёмте».'],
+['Idziemy do parku.','Okej, idziemy.',1,'Звучит как приказ; «Chodźmy» мягче.'],
+['Ja chce iść do park.','Haha, park? Do parku :)',0,'Правильно: «Chcę iść do parku» (chcę с ę; после do — родительный).']]],
+['Sorki, spóźniłem się. Autobus się spóźnił.','Сорян, опоздал. Автобус опоздал.',[
+['Spoko, luz. Ważne, że jesteś.','Dzięki, jesteś git!',2,'Тепло и естественно.'],
+['Zawsze się spóźniasz! Ale spina!','Ej, nie przesadzaj :)',1,'Между друзьями допустимо, но звучит с упрёком.'],
+['Przepraszam, nie rozumiem.','Mówię, że się spóźniłem :)',0,'Не по контексту: на извинение отвечают «Spoko» или «Nie szkodzi».']]],
+['Kupić ci lody? Ja stawiam!','Купить тебе мороженое? Я угощаю!',[
+['Essa, dzięki! Poproszę czekoladowe.','Mega, biorę dwa!',2,'Радостно и конкретно.'],
+['Tak, dziękuję bardzo.','Okej, już kupuję.',1,'Правильно, но суховато.'],
+['Nie, to krindż.','Lody są krindż?! Serio?',0,'Krindż = стыдоба, тут не подходит.']]]]},
+{t:'☕ Кофейня в Варшаве',n:'Barista',s:[
+['Cześć! Co dla ciebie?','Привет! Что тебе?',[
+['Cześć! Poproszę latte na mleku owsianym.','Jasne! Duże czy małe?',2,'«Poproszę…» — стандартная формула заказа.'],
+['Daj mi kawę.','Okej... proszę.',1,'Понятно, но грубовато; лучше «Poproszę».'],
+['Ja chcieć kawa.','Hm, spróbuj: „Poproszę kawę”.',0,'Инфинитив вместо формы: «Chcę kawę» или «Poproszę kawę».']]],
+['Duże czy małe? Coś do jedzenia?','Большое или маленькое? Что-нибудь поесть?',[
+['Duże, i jeszcze rogalika, poproszę.','Super, razem trzydzieści złotych.',2,'Чётко и вежливо, с добавкой.'],
+['Tak.','Tak, czyli co dokładnie?',1,'Ответ не по сути: назови размер.'],
+['Wszystko jest krindż.','Eee... okej?',0,'Сленг не к месту; баристе отвечают по делу.']]],
+['Zapłacisz kartą czy gotówką?','Заплатишь картой или наличными?',[
+['Kartą, poproszę.','Proszę przyłożyć kartę.',2,'«Kartą» — творительный: чем платить?'],
+['Kartę.','Okej.',1,'Понятно, но нужен творительный: «kartą».'],
+['Pieniądze nie mam.','Spokojnie, można i kartą.',0,'Правильно: «Nie mam gotówki» (после nie — родительный).']]]]},
+{t:'🎬 Фильм или игра',n:'Kuba',s:[
+['Idziemy dziś na film czy gramy w grę?','Идём сегодня в кино или играем в игру?',[
+['Ja jestem za grą! Ale film też spoko.','Okej, zagramy, a film w weekend.',2,'Компромисс звучит естественно; «jestem za» = я за.'],
+['Nwm, wybierz ty.','Haha, nwm to „nie wiem”, spoko.',1,'Сокращение ок в переписке, но ответь конкретнее.'],
+['Film jest głupi i krindż.','Ej, spokojnie, tylko pytam.',0,'Слишком резко; мягче: «wolę grę».']]],
+['Ten nowy film jest mega, ale trwa trzy godziny.','Этот новый фильм мега, но идёт три часа.',[
+['Trzy godziny? Masakra, ale może warto.','Warto, ocena jest wysoka.',2,'Живая реакция плюс сомнение.'],
+['Trzy godzina to dużo.','Trzy godziny, tak :)',0,'После «trzy» — множественное: trzy godziny.'],
+['Okej.','Tylko tyle?',1,'Слишком сухо; добавь эмоцию.']]],
+['To jak, bierzemy bilety?','Ну что, берём билеты?',[
+['Baza, biorę dwa. Ja stawiam popcorn!','Essa, jesteś git!',2,'Согласие + щедрость = идеально.'],
+['Dobrze. Poproszę dwa bilety.','Haha, mnie nie musisz mówić „poproszę”.',1,'Это фраза для кассы, а не для друга.'],
+['Nie, ściema.','Serio?',0,'«Ściema» = развод; на предложение так не отвечают.']]]]},
+{t:'😳 Неловко в школе',n:'Ola',s:[
+['Ej, wszyscy się na ciebie patrzą. Wiesz czemu?','Эй, все на тебя смотрят. Знаешь почему?',[
+['Nie wiem... mam coś na twarzy?','Nie, ale masz dwie różne skarpetki! Ale beka!',2,'Спокойный вопрос — лучший ход.'],
+['Spadam stąd!','Czekaj, to nic złego!',1,'Бегство только усиливает неловкость.'],
+['To wasz problem.','Ej, no luz...',0,'Грубо; лучше спросить, в чём дело.']]],
+['Przypał... nauczyciel też zauważył.','Косяк... учитель тоже заметил.',[
+['Spoko, powiem, że to był wybór modowy.','Haha, sztos tekst!',2,'Юмор снимает напряжение.'],
+['Ale krindż!','No właśnie, ale luz.',1,'Подходит, но шутка была бы лучше.'],
+['Przepraszam, to przez przypadek.','Nic nie szkodzi!',1,'Вежливо, но слишком серьёзно для шутки.']]],
+['Idziemy do sklepu po nowe skarpetki?','Идём в магазин за новыми носками?',[
+['Baza, ale ty stawiasz!','Haha, umowa stoi.',2,'Шутливо и по-дружески.'],
+['Tak, kupię skarpetki w sklepie.','Okej, idziemy.',1,'Верно, но суховато.'],
+['Nie mam czasu, nara.','Ej, no dobra...',0,'Слишком резкий уход после шутки.']]]]}];
+
+function gQuest(k,n,p){
+  const el=$('#gm');
+  if(k==null){
+    el.innerHTML=`<div class=glass><h3>💬 Кибер-квест</h3>Выбирай реплики. Разбор покажет, насколько естественно ты звучишь.<br><br>${QS.map((q,i)=>`<button class=btn onclick="gQuest(${i},0,0)">${q.t}</button>`).join(' ')}</div>`;
+    return;
+  }
+  const q=QS[k];
+  if(n>=q.s.length){
+    const m=q.s.length*2;S.sc+=p*10;S.questsDone=(S.questsDone||0)+1;save();
+    el.innerHTML=`<div class=glass><h3>Квест завершён</h3>Естественность: <b>${p}/${m}</b> — ${p>=m-1?'почти настоящий польский подросток 😎':p>=m/2?'неплохо, шлифуй сленг':'многовато кринжа, попробуй ещё'}<br><br><button class=btn onclick="gQuest()">К сценариям</button></div>`;
+    checkBadges();
+    return;
+  }
+  const s=q.s[n];
+  el.innerHTML=`<div class=glass><small>[CHAT_SIM ${n+1}/${q.s.length}]</small><div class=msg><small>${q.n}</small>${s[0]} ${sp(s[0])}<br><details><summary style="cursor:pointer;color:#7ff">👁 Показать перевод реплики</summary><i>${s[1]}</i></details></div><div class=opts id=qo></div><div id=qr></div></div>`;
+  s[2].forEach(o=>{
+    const b=document.createElement('button');b.className='btn';b.textContent=o[0];
+    b.onclick=()=>{
+      [...$('#qo').children].forEach(x=>x.disabled=1);
+      hit(o[2]==2);say(o[0]);
+      $('#qr').innerHTML=`<div class="msg me"><small>Ty</small>${o[0]} ${sp(o[0])}</div><div class=msg><small>${q.n}</small>${o[1]} ${sp(o[1])}</div><div class="by${o[2]?'':' trapbox'}"><b>${['✘ Кринж','~ Нормально, но сухо','✔ Естественно'][o[2]]}.</b> ${o[3]}</div><button class=btn onclick="gQuest(${k},${n+1},${p+o[2]})">Дальше ▶</button>`;
+    };
+    $('#qo').appendChild(b);
+  });
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   BLITZ MODE
+   ══════════════════════════════════════════════════════════════════ */
+let btm;
+function gBlitz(){
+  clearInterval(btm);let t=60,sc=0;
+  const el=$('#gm');
+  el.innerHTML=`<div class=glass><div class=hud><span id=bt>⏱ 60</span><span id=bs>Счёт 0 · рекорд ${S.bz||0}</span></div><div id=bq></div></div>`;
+  const nx=()=>{
+    const sl=Math.random()<.4,w=pick(sl?SL:D),q=$('#bq');
+    q.innerHTML='';
+    mc(q,`<span class=big>${w.pl}</span>`,w.ru,others(w,3,sl?SL:D),ok=>{
+      if(ok){sc++;rate(w,'n')}else rate(w,'x');
+      hit(ok);
+      $('#bs').textContent=`Счёт ${sc} · рекорд ${S.bz||0}`;
+      setTimeout(()=>{if(t>0)nx()},350);
+    });
+  };
+  nx();
+  btm=setInterval(()=>{
+    t--;const b=$('#bt');
+    if(!b){clearInterval(btm);return}
+    b.textContent='⏱ '+t;
+    if(t<=0){
+      clearInterval(btm);
+      const nw=sc>(S.bz||0);
+      if(nw)S.bz=sc;
+      S.sc+=sc*5;save();
+      $('#bq').innerHTML=`<div class=big>${nw?'🏆 Новый рекорд! ':'Время! '}${sc}</div><button class=btn onclick="gBlitz()">Ещё раз</button>`;
+      checkBadges();
+    }
+  },1000);
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   SIDE PANEL / TERMINAL
+   ══════════════════════════════════════════════════════════════════ */
+function L(m){
+  const t=$('#tlog');if(!t)return;
+  const d=document.createElement('div');
+  d.textContent=new Date().toTimeString().slice(0,8)+' '+m;
+  t.appendChild(d);
+  while(t.children.length>60)t.removeChild(t.firstChild);
+  t.scrollTop=t.scrollHeight;
+}
+
+function upd(){
+  const n=D.filter(w=>box(w)>=5).length,p=D.filter(w=>S.c[w.id]&&box(w)<5).length,r=$('#rk');
+  if(!r)return;
+  const rank=getRank(S.sc);
+  r.innerHTML=`<div class=rt>УРОВЕНЬ ВЗЛОМА БАЗЫ</div><div class=rn>${n}/${D.length}</div><div class=pb><i style="width:${n/D.length*100}%"></i></div><div class=rs><span>LVL ${rank.lvl} — ${rank.title}</span><span>XP ${S.sc}</span></div><div class=rs><span>КОМБО ×${mult()}</span><span>СЕРИЯ ${F.streak}</span></div><div class=rs><span>В РАБОТЕ ${p}</span><span>НОВЫЕ ${D.length-n-p}</span></div>`;
+  $('#qb').innerHTML=`<button class=btn onclick="go('flow');startFlow()">▶ Поток</button><button class="btn ok" onclick="go('games');gBlitz()">⏱ Блиц</button><button class=btn onclick="go('games');gQuest()">💬 Квест</button><button class="btn g" onclick="tgl()">${S.sfx===false?'🔇 SFX выкл':'🔊 SFX вкл'}</button><button class="btn sec" style="grid-column:1/-1" onclick="secBtn()">${window.sec?'🟣 Архив сленга':'🔒 Секретный архив'}</button>`;
+}
+
+function secBtn(){
+  if(window.sec){lv='S';ci=0;go('cards')}
+  else L('[LOCKED] доступ закрыт: найди секретную комбинацию на логотипе');
+}
+
+function secret(){
+  window.sec=1;S.sec=1;save();term();
+  const f=$('#fx');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');
+  document.body.classList.add('glitch');setTimeout(()=>document.body.classList.remove('glitch'),900);
+  L('[SECRET] доступ получен: Секретный архив сленга');
+  lv='S';ci=0;go('cards');
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   PATCHING rate/hit/go TO KEEP LOGS
+   ══════════════════════════════════════════════════════════════════ */
+const _r=rate;
+rate=(w,r)=>{
+  _r(w,r);
+  const b=box(w);
+  L(r=='x'?`[ERR] ${w.pl} → коробка 1`:b>=5?`[OK] Слово ${w.pl} взломано (выучено)`:`[OK] ${w.pl} → коробка ${b}/5`);
+  if(r!='x'&&w.by&&w.by[0]!='—')L(`[BY-LINK] ассоциация загружена: ${w.by}`);
+};
+
+const _h=hit;
+hit=ok=>{
+  _h(ok);
+  L(ok?`[OK] верно, комбо ×${mult()} +${10*mult()} XP`:'[ERR] ошибка, комбо сброшено');
+  upd();
+};
+
+const _g=go;
+go=t=>{
+  _g(t);
+  if(window.sec)$('#nav').insertAdjacentHTML('beforeend','<button class=sec onclick="secBtn()">🟣 Архив сленга</button>');
+  L('[NAV] модуль '+t);
+  upd();
+};
+
+/* ── SFX toggle ── */
+function tgl(){S.sfx=(S.sfx===false);save();go(tab)}
+
+/* ══════════════════════════════════════════════════════════════════
+   INIT — tick sound on buttons, triple-click logo
+   ══════════════════════════════════════════════════════════════════ */
+document.addEventListener('click',e=>{
+  if(e.target.closest&&e.target.closest('button,.chip'))tick();
+});
+
+let lc=0;
+$('#logo').onclick=()=>{
+  if(++lc>=3&&!window.sec){secret()}
+};
+
+/* ══════════════════════════════════════════════════════════════════
+   MATRIX RAIN CANVAS — more volumetric
+   ══════════════════════════════════════════════════════════════════ */
+try{
+  const c=document.createElement('canvas');c.id='mx';
+  document.body.insertBefore(c,document.body.firstChild);
+  const x=c.getContext('2d'),W=D.map(w=>w.pl.replace(/ /g,'_')),cs=22;let cols=[];
+  const rs=()=>{c.width=innerWidth;c.height=innerHeight;const n=Math.ceil(c.width/cs);cols=Array.from({length:n},(_,i)=>cols[i]||{y:-Math.random()*40,w:W[Math.random()*W.length|0],s:.25+Math.random()*.4})};
+  rs();addEventListener('resize',rs);
+  setInterval(()=>{
+    if(document.hidden)return;
+    x.clearRect(0,0,c.width,c.height);
+    x.font='15px Consolas,monospace';
+    cols.forEach((o,i)=>{
+      const n=o.w.length;
+      for(let k=0;k<n;k++){
+        const r=o.y-k;
+        if(r<0)continue;
+        x.fillStyle=k==0?'#d8fff0':'rgba(25,230,208,'+(.75-k*.6/n)+')';
+        x.fillText(o.w[n-1-k],i*cs,r*cs);
+      }
+      o.y+=o.s;
+      if((o.y-n)*cs>c.height){o.y=-Math.random()*20;o.w=W[Math.random()*W.length|0]}
+    });
+  },55);
+}catch(e){}
+
+/* ══════════════════════════════════════════════════════════════════
+   BUBBLES
+   ══════════════════════════════════════════════════════════════════ */
+for(let i=0;i<14;i++){
+  const b=document.createElement('div'),s=20+Math.random()*70;
+  b.className='bub';
+  b.style.cssText=`width:${s}px;height:${s}px;left:${Math.random()*100}%;animation-duration:${14+Math.random()*20}s;animation-delay:-${Math.random()*20}s`;
+  document.body.appendChild(b);
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   BOTTOM LOG LINE
+   ══════════════════════════════════════════════════════════════════ */
+const LG=['[NEURAL_LINK: POLISH_BY_BRIDGE_ACTIVE]','> scanning memory boxes...','> mapping pl→by roots: OK','> trap_detector: armed','> spaced_repetition.sync()','> 0xCZEŚĆ 0xDZIĘKUJĘ','> interleaving: ON'];
+let li=0;
+setInterval(()=>$('#log').textContent=LG[li++%LG.length],2200);
+
+/* ══════════════════════════════════════════════════════════════════
+   BOOT
+   ══════════════════════════════════════════════════════════════════ */
+try{speechSynthesis.getVoices()}catch(e){}
+
+if(S.sec)window.sec=1;
+
+/* Initial log messages */
+['[NEURAL_LINK: POLISH_BY_BRIDGE_ACTIVE]','[OK] база загружена: '+D.length+' записей','[OK] прогресс восстановлен из localStorage','[SFX] Web Audio: офлайн-режим готов'].forEach(L);
+
+updateXPBar();
+updateMascot();
+go('flow');
+</script>
+</body>
+</html>

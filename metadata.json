@@ -1,0 +1,6 @@
+{
+  "name": "POLSKI.HACK — NEURAL_UPGRADE",
+  "description": "Интерактивный тренажёр польского языка с белорусскими мостиками, сленгом, Gamedev/Art словарём, маскотом Феликсом и уютным магазином.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
